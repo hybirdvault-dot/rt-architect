@@ -1,0 +1,573 @@
+{
+  "deadline_ms": 5.0,
+  "fixed": {
+    "counts": {
+      "critical": 1,
+      "info": 0,
+      "warning": 5
+    },
+    "edges": [
+      {
+        "ci_ms": [
+          0.69,
+          1.86
+        ],
+        "dst": "brake_controller",
+        "edge": "diagnostics_client->brake_controller",
+        "msg_type": "DIAG_REQ",
+        "n": 50,
+        "p95_processing_ms": 0.389,
+        "p95_queue_ms": 0.986,
+        "p95_total_ms": 1.518,
+        "src": "diagnostics_client"
+      },
+      {
+        "ci_ms": [
+          0.76,
+          0.93
+        ],
+        "dst": "brake_controller",
+        "edge": "perception_service->brake_controller",
+        "msg_type": "BRAKE_CMD",
+        "n": 201,
+        "p95_processing_ms": 0.318,
+        "p95_queue_ms": 0.834,
+        "p95_total_ms": 1.157,
+        "src": "perception_service"
+      },
+      {
+        "ci_ms": [
+          0.89,
+          1.21
+        ],
+        "dst": "perception_service",
+        "edge": "sensor_service->perception_service",
+        "msg_type": "SENSOR_FRAME",
+        "n": 200,
+        "p95_processing_ms": 7.211,
+        "p95_queue_ms": 0.945,
+        "p95_total_ms": 8.292,
+        "src": "sensor_service"
+      },
+      {
+        "ci_ms": [
+          0.72,
+          1.2
+        ],
+        "dst": "brake_controller",
+        "edge": "telemetry_client->brake_controller",
+        "msg_type": "TELEMETRY_REQ",
+        "n": 100,
+        "p95_processing_ms": 0.349,
+        "p95_queue_ms": 0.873,
+        "p95_total_ms": 1.2,
+        "src": "telemetry_client"
+      }
+    ],
+    "events": 1655,
+    "findings": [
+      {
+        "condition": "p95_processing_ns > deadline_ns",
+        "evidence": [
+          "perception_service p95 processing time is 7.21 ms",
+          "the critical path deadline is 5.00 ms",
+          "processing time exceeds the deadline"
+        ],
+        "id": "F-001",
+        "node": "perception_service",
+        "observed": {
+          "deadline_ms": 5.0,
+          "deadline_ns": 5000000,
+          "p95_processing_ms": 7.211,
+          "p95_processing_ns": 7210791
+        },
+        "rule_id": "CRITICAL-PATH-001",
+        "severity": "critical",
+        "thresholds": {
+          "deadline_ns": 5000000
+        },
+        "title": "perception_service violates the critical path deadline"
+      },
+      {
+        "condition": "high_priority_blocked_count > 0 AND low_priority_work_ratio > 0.4",
+        "evidence": [
+          "brake_controller blocked 5 high-priority request(s)",
+          "low-priority work is 42.7% of received traffic (threshold 40%)"
+        ],
+        "id": "F-002",
+        "node": "brake_controller",
+        "observed": {
+          "high_priority_blocked_count": 5,
+          "low_priority_work_ratio": 0.4274
+        },
+        "rule_id": "HEAD-OF-LINE-001",
+        "severity": "warning",
+        "thresholds": {
+          "low_priority_work_ratio": 0.4
+        },
+        "title": "brake_controller has head-of-line blocking"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 0.99 ms",
+          "p95 total latency is 1.52 ms",
+          "queue wait is 65.0% of total latency"
+        ],
+        "id": "F-003",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 0.986,
+          "p95_queue_wait_ns": 985970,
+          "p95_total_ms": 1.518,
+          "p95_total_ns": 1517832,
+          "ratio": 0.6496
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on diagnostics_client -> brake_controller"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 0.83 ms",
+          "p95 total latency is 1.16 ms",
+          "queue wait is 72.1% of total latency"
+        ],
+        "id": "F-004",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 0.834,
+          "p95_queue_wait_ns": 834357,
+          "p95_total_ms": 1.157,
+          "p95_total_ns": 1156836,
+          "ratio": 0.7212
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on perception_service -> brake_controller"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 0.87 ms",
+          "p95 total latency is 1.20 ms",
+          "queue wait is 72.7% of total latency"
+        ],
+        "id": "F-005",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 0.873,
+          "p95_queue_wait_ns": 872587,
+          "p95_total_ms": 1.2,
+          "p95_total_ns": 1199964,
+          "ratio": 0.7272
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on telemetry_client -> brake_controller"
+      },
+      {
+        "condition": "on_critical_path AND in_degree > 2",
+        "evidence": [
+          "brake_controller is on the critical path",
+          "brake_controller has in-degree 3",
+          "if this node fails, the critical path fails"
+        ],
+        "id": "F-006",
+        "node": "brake_controller",
+        "observed": {
+          "in_degree": 3,
+          "on_critical_path": true
+        },
+        "rule_id": "SPOF-001",
+        "severity": "warning",
+        "thresholds": {
+          "spof_min_in_degree": 2
+        },
+        "title": "brake_controller is a single point of failure"
+      }
+    ],
+    "label": "fixed",
+    "log": "examples/logs/real_qnx_fixed_slog2.txt",
+    "nodes": [
+      {
+        "critical": true,
+        "high_blocked": 5,
+        "in_degree": 3,
+        "low_ratio": 0.4274,
+        "messages": 351,
+        "name": "brake_controller",
+        "out_degree": 0,
+        "p95_processing_ms": 0.352
+      },
+      {
+        "critical": false,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "diagnostics_client",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      },
+      {
+        "critical": true,
+        "high_blocked": 9,
+        "in_degree": 1,
+        "low_ratio": 0.0,
+        "messages": 200,
+        "name": "perception_service",
+        "out_degree": 1,
+        "p95_processing_ms": 7.211
+      },
+      {
+        "critical": true,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "sensor_service",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      },
+      {
+        "critical": false,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "telemetry_client",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      }
+    ],
+    "provenance": {
+      "path": "examples/logs/real_qnx_fixed_slog2.txt",
+      "sha256": "5ceb8a48316b7295d20fd35cab857883365dac02774b183fd14273bf73674246",
+      "size": 435040
+    }
+  },
+  "flawed": {
+    "counts": {
+      "critical": 3,
+      "info": 0,
+      "warning": 5
+    },
+    "edges": [
+      {
+        "ci_ms": [
+          10.16,
+          14.85
+        ],
+        "dst": "brake_controller",
+        "edge": "diagnostics_client->brake_controller",
+        "msg_type": "DIAG_REQ",
+        "n": 50,
+        "p95_processing_ms": 12.447,
+        "p95_queue_ms": 12.639,
+        "p95_total_ms": 22.274,
+        "src": "diagnostics_client"
+      },
+      {
+        "ci_ms": [
+          6.79,
+          8.59
+        ],
+        "dst": "brake_controller",
+        "edge": "perception_service->brake_controller",
+        "msg_type": "BRAKE_CMD",
+        "n": 201,
+        "p95_processing_ms": 3.236,
+        "p95_queue_ms": 7.878,
+        "p95_total_ms": 10.068,
+        "src": "perception_service"
+      },
+      {
+        "ci_ms": [
+          0.68,
+          0.79
+        ],
+        "dst": "perception_service",
+        "edge": "sensor_service->perception_service",
+        "msg_type": "SENSOR_FRAME",
+        "n": 200,
+        "p95_processing_ms": 13.984,
+        "p95_queue_ms": 0.722,
+        "p95_total_ms": 14.42,
+        "src": "sensor_service"
+      },
+      {
+        "ci_ms": [
+          2.18,
+          11.8
+        ],
+        "dst": "brake_controller",
+        "edge": "telemetry_client->brake_controller",
+        "msg_type": "TELEMETRY_REQ",
+        "n": 100,
+        "p95_processing_ms": 10.338,
+        "p95_queue_ms": 9.555,
+        "p95_total_ms": 19.066,
+        "src": "telemetry_client"
+      }
+    ],
+    "events": 1655,
+    "findings": [
+      {
+        "condition": "in_degree > 2 AND p95_processing_ns > deadline_ns * 0.5",
+        "evidence": [
+          "brake_controller has in-degree 3 (>2)",
+          "brake_controller p95 processing time is 10.19 ms",
+          "the deadline is 5.00 ms",
+          "processing exceeds 50% of the deadline"
+        ],
+        "id": "F-001",
+        "node": "brake_controller",
+        "observed": {
+          "deadline_ms": 5.0,
+          "in_degree": 3,
+          "p95_processing_ms": 10.185,
+          "p95_processing_ns": 10185166
+        },
+        "rule_id": "BOTTLENECK-001",
+        "severity": "critical",
+        "thresholds": {
+          "max_in_degree": 2,
+          "processing_deadline_fraction": 0.5
+        },
+        "title": "brake_controller is an architectural bottleneck"
+      },
+      {
+        "condition": "p95_processing_ns > deadline_ns",
+        "evidence": [
+          "brake_controller p95 processing time is 10.19 ms",
+          "the critical path deadline is 5.00 ms",
+          "processing time exceeds the deadline"
+        ],
+        "id": "F-002",
+        "node": "brake_controller",
+        "observed": {
+          "deadline_ms": 5.0,
+          "deadline_ns": 5000000,
+          "p95_processing_ms": 10.185,
+          "p95_processing_ns": 10185166
+        },
+        "rule_id": "CRITICAL-PATH-001",
+        "severity": "critical",
+        "thresholds": {
+          "deadline_ns": 5000000
+        },
+        "title": "brake_controller violates the critical path deadline"
+      },
+      {
+        "condition": "p95_processing_ns > deadline_ns",
+        "evidence": [
+          "perception_service p95 processing time is 13.98 ms",
+          "the critical path deadline is 5.00 ms",
+          "processing time exceeds the deadline"
+        ],
+        "id": "F-003",
+        "node": "perception_service",
+        "observed": {
+          "deadline_ms": 5.0,
+          "deadline_ns": 5000000,
+          "p95_processing_ms": 13.984,
+          "p95_processing_ns": 13984002
+        },
+        "rule_id": "CRITICAL-PATH-001",
+        "severity": "critical",
+        "thresholds": {
+          "deadline_ns": 5000000
+        },
+        "title": "perception_service violates the critical path deadline"
+      },
+      {
+        "condition": "high_priority_blocked_count > 0 AND low_priority_work_ratio > 0.4",
+        "evidence": [
+          "brake_controller blocked 47 high-priority request(s)",
+          "low-priority work is 42.7% of received traffic (threshold 40%)"
+        ],
+        "id": "F-004",
+        "node": "brake_controller",
+        "observed": {
+          "high_priority_blocked_count": 47,
+          "low_priority_work_ratio": 0.4274
+        },
+        "rule_id": "HEAD-OF-LINE-001",
+        "severity": "warning",
+        "thresholds": {
+          "low_priority_work_ratio": 0.4
+        },
+        "title": "brake_controller has head-of-line blocking"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 12.64 ms",
+          "p95 total latency is 22.27 ms",
+          "queue wait is 56.7% of total latency"
+        ],
+        "id": "F-005",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 12.639,
+          "p95_queue_wait_ns": 12638769,
+          "p95_total_ms": 22.274,
+          "p95_total_ns": 22274091,
+          "ratio": 0.5674
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on diagnostics_client -> brake_controller"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 7.88 ms",
+          "p95 total latency is 10.07 ms",
+          "queue wait is 78.2% of total latency"
+        ],
+        "id": "F-006",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 7.878,
+          "p95_queue_wait_ns": 7877953,
+          "p95_total_ms": 10.068,
+          "p95_total_ns": 10067723,
+          "ratio": 0.7825
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on perception_service -> brake_controller"
+      },
+      {
+        "condition": "p95_queue_wait_ns > p95_total_ns * 0.5",
+        "evidence": [
+          "p95 queue wait is 9.55 ms",
+          "p95 total latency is 19.07 ms",
+          "queue wait is 50.1% of total latency"
+        ],
+        "id": "F-007",
+        "node": "brake_controller",
+        "observed": {
+          "p95_queue_wait_ms": 9.555,
+          "p95_queue_wait_ns": 9554587,
+          "p95_total_ms": 19.066,
+          "p95_total_ns": 19065915,
+          "ratio": 0.5011
+        },
+        "rule_id": "QUEUE-WAIT-001",
+        "severity": "warning",
+        "thresholds": {
+          "queue_wait_ratio": 0.5
+        },
+        "title": "Queue wait dominates on telemetry_client -> brake_controller"
+      },
+      {
+        "condition": "on_critical_path AND in_degree > 2",
+        "evidence": [
+          "brake_controller is on the critical path",
+          "brake_controller has in-degree 3",
+          "if this node fails, the critical path fails"
+        ],
+        "id": "F-008",
+        "node": "brake_controller",
+        "observed": {
+          "in_degree": 3,
+          "on_critical_path": true
+        },
+        "rule_id": "SPOF-001",
+        "severity": "warning",
+        "thresholds": {
+          "spof_min_in_degree": 2
+        },
+        "title": "brake_controller is a single point of failure"
+      }
+    ],
+    "label": "flawed",
+    "log": "examples/logs/real_qnx_flawed_slog2.txt",
+    "nodes": [
+      {
+        "critical": true,
+        "high_blocked": 47,
+        "in_degree": 3,
+        "low_ratio": 0.4274,
+        "messages": 351,
+        "name": "brake_controller",
+        "out_degree": 0,
+        "p95_processing_ms": 10.185
+      },
+      {
+        "critical": false,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "diagnostics_client",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      },
+      {
+        "critical": true,
+        "high_blocked": 2,
+        "in_degree": 1,
+        "low_ratio": 0.0,
+        "messages": 200,
+        "name": "perception_service",
+        "out_degree": 1,
+        "p95_processing_ms": 13.984
+      },
+      {
+        "critical": true,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "sensor_service",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      },
+      {
+        "critical": false,
+        "high_blocked": 0,
+        "in_degree": 0,
+        "low_ratio": 0.0,
+        "messages": 0,
+        "name": "telemetry_client",
+        "out_degree": 1,
+        "p95_processing_ms": 0.0
+      }
+    ],
+    "provenance": {
+      "path": "examples/logs/real_qnx_flawed_slog2.txt",
+      "sha256": "5a8f7120300201a844dc3724293770571a8a6ef2cfe62940eb2d37d8cf1f9e0d",
+      "size": 435040
+    }
+  },
+  "scenario": "brake_demo",
+  "thresholds": {
+    "blocked_queue_wait_ratio": 0.2,
+    "low_priority_work_ratio": 0.4,
+    "max_in_degree": 2,
+    "priority_threshold": 20,
+    "processing_deadline_fraction": 0.5,
+    "queue_wait_ratio": 0.5,
+    "spof_min_in_degree": 2
+  }
+}

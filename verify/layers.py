@@ -84,9 +84,10 @@ def layer1(scorecard: Scorecard) -> None:
         _add(scorecard, 1, "test-count claim", int(m.group(1)) == n_collected, "P2",
              f"claimed {m.group(1)}, collected {n_collected}")
 
-    # documented quick-start command
+    # documented quick-start command (subcommands: analyze / compare / repair)
+    known = ("analyze", "compare", "repair")
     bad = [ln.strip() for ln in readme.splitlines()
-           if "rtarch " in ln and "analyze" not in ln and "compare" not in ln
+           if "rtarch " in ln and not any(f"rtarch {s}" in ln for s in known)
            and "--help" not in ln and not ln.strip().startswith("Usage:")
            and "rtarch [OPTIONS]" not in ln]
     _add(scorecard, 1, "documented command includes subcommand", not bad, "P0",

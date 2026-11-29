@@ -64,6 +64,44 @@ def _write_json(path, log_file, scenario, events, skipped, findings, counts, fai
         json.dump(payload, handle, indent=2, sort_keys=True)
 
 
+def _write_sarif(path, findings, log_file) -> None:
+    """GitHub code-scanning compatible SARIF 2.1.0."""
+    rules: dict[str, dict] = {}
+    results = []
+    for finding in findings:
+        rules.setdefault(
+            finding.rule_id,
+            {"id": finding.rule_id, "name": finding.rule_id,
+             "shortDescription": {"text": finding.rule_id}},
+        )
+        results.append({
+            "ruleId": finding.rule_id,
+            "level": {"critical": "error", "warning": "warning"}.get(
+                finding.severity, "note"),
+            "message": {"text": f"{finding.title} — {finding.condition}"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": os.path.basename(log_file)},
+                    "region": {"snippet": {"text": "; ".join(finding.evidence)}},
+                }
+            }],
+        })
+    payload = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {
+                "name": "RTArchitect", "version": "0.1.0",
+                "informationUri": "https://github.com/hybirdvault-dot/rt-architect",
+                "rules": list(rules.values()),
+            }},
+            "results": results,
+        }],
+    }
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
+
+
 @app.callback()
 def _main() -> None:
     """RTArchitect — deterministic-first QNX IPC architectural analysis.
@@ -101,6 +139,11 @@ def analyze(
         "",
         "--json",
         help="Also write a machine-readable JSON verdict to this path.",
+    ),
+    sarif_out: str = typer.Option(
+        "",
+        "--sarif",
+        help="Also write a SARIF 2.1.0 report (GitHub code scanning) to this path.",
     ),
     fail_on: str = typer.Option(
         "never",
@@ -210,6 +253,10 @@ def analyze(
                     findings, counts, fail_on)
         console.print(f"[bold green]JSON verdict:[/bold green] {json_out}")
 
+    if sarif_out:
+        _write_sarif(sarif_out, findings, log_file)
+        console.print(f"[bold green]SARIF report:[/bold green] {sarif_out}")
+
     violations = _fail_on_count(findings, fail_on)
     if violations:
         console.print(
@@ -235,6 +282,16 @@ def compare(
         "-o",
         help="Output HTML comparison path.",
     ),
+    json_out: str = typer.Option(
+        "",
+        "--json",
+        help="Write a machine-readable regression summary to this path.",
+    ),
+    fail_on_new_critical: bool = typer.Option(
+        False,
+        "--fail-on-new-critical",
+        help="Exit 1 if the candidate introduces any new critical finding.",
+    ),
 ) -> None:
     """Compare two logs side by side: flawed architecture vs fixed."""
     console.print(
@@ -255,7 +312,7 @@ def compare(
     console.print(f"Fixed:    [green]{fixed_log}[/green]")
 
     try:
-        from .compare import analyze_log, generate_comparison_report
+        from .compare import analyze_log, generate_comparison_report, regression_summary
 
         flawed = analyze_log(flawed_log, scenario)
         fixed = analyze_log(fixed_log, scenario)
@@ -276,6 +333,41 @@ def compare(
 
     written = generate_comparison_report(flawed_log, fixed_log, scenario, output)
     console.print(f"[bold green]Comparison written to:[/bold green] {written}")
+
+    summary = regression_summary(flawed, fixed)
+    if json_out:
+        with open(json_out, "w", encoding="utf-8") as handle:
+            json.dump(summary, handle, indent=2, sort_keys=True)
+        console.print(f"[bold green]Regression summary:[/bold green] {json_out}")
+    console.print(
+        f"Regression: {summary['cleared']} cleared, {summary['new']} new, "
+        f"{summary['new_critical']} new critical"
+    )
+    if fail_on_new_critical and summary["new_critical"] > 0:
+        console.print(
+            f"[red]--fail-on-new-critical: {summary['new_critical']} new "
+            f"critical finding(s)[/red]"
+        )
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def repair(
+    verdict: str = typer.Argument(..., help="JSON verdict produced by --json."),
+    patch: str = typer.Option("repair.patch", "--patch", "-p",
+                             help="Where to write the deterministic patch."),
+) -> None:
+    """Deterministic auto-remediation v1 — a constrained refactoring library.
+
+    No LLM: each finding maps to exactly one known refactoring, emitted as a
+    unified diff and checked with `git apply --check`.
+    """
+    from .repair import repair as run_repair
+
+    report = run_repair(verdict, os.getcwd(), patch)
+    console.print_json(data=report)
+    if report.get("verify", {}).get("applies") is False:
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

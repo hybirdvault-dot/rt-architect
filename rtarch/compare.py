@@ -72,6 +72,29 @@ def finding_diff(flawed: dict, fixed: dict) -> list[dict]:
     return rows
 
 
+def regression_summary(flawed: dict, fixed: dict) -> dict:
+    """Machine-readable regression counts for CI.
+
+    ``regressed`` is defined as new critical findings — the condition a merge
+    gate should block on.
+    """
+    before = {_finding_key(f) for f in flawed["findings"]}
+    after = {_finding_key(f) for f in fixed["findings"]}
+    new_keys = after - before
+    new_critical = sum(
+        1 for f in fixed["findings"]
+        if _finding_key(f) in new_keys and f.severity == "critical"
+    )
+    return {
+        "before": len(flawed["findings"]),
+        "after": len(fixed["findings"]),
+        "cleared": len(before - after),
+        "new": len(new_keys),
+        "new_critical": new_critical,
+        "regressed": new_critical,
+    }
+
+
 def node_metric_rows(flawed: dict, fixed: dict) -> list[dict]:
     rows: list[dict] = []
     for name in sorted(set(flawed["nodes"]) | set(fixed["nodes"])):
