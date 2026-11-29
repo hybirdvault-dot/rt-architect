@@ -651,7 +651,7 @@ def layer10_coverage(scorecard: Scorecard) -> None:
             ("brake p95 fixed", 0.35, ev["fixed"]["brake_p95_ms"]),
             ("perception->brake queue flawed", 7.88,
              ev["flawed"]["queue"].get("perception_service->brake_controller", -1)),
-            ("telemetry->brake queue flawed", 10.11,
+            ("telemetry->brake queue flawed", 9.56,
              ev["flawed"]["queue"].get("telemetry_client->brake_controller", -1)),
             ("diagnostics->brake queue flawed", 12.64,
              ev["flawed"]["queue"].get("diagnostics_client->brake_controller", -1)),

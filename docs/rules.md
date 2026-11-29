@@ -65,5 +65,5 @@ Findings are sorted by:
 2. node name — alphabetical
 3. rule ID — alphabetical
 
-They are deduplicated by `(rule_id, node)` and numbered sequentially in final
+They are deduplicated by `(rule_id, node, title)` and numbered sequentially in final
 display order (`F-001`, `F-002`, ...).

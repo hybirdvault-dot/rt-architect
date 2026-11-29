@@ -70,7 +70,7 @@ events.
 ### Findings are ordered and deduplicated
 
 Findings are sorted by severity, then node name, then rule ID, deduplicated by
-`(rule_id, node)`, and only then assigned sequential IDs. Identical input
+`(rule_id, node, title)`, and only then assigned sequential IDs. Identical input
 always produces an identical report.
 
 ## Report

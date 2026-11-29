@@ -63,12 +63,14 @@ echo "     examples/logs/real_qnx_flawed_slog2.txt"
 
 # --- 5. analyse --------------------------------------------------------
 echo "5/6 analysing on the host"
+missing=0
 if [ -f examples/logs/real_qnx_flawed_slog2.txt ]; then
     .venv/bin/rtarch analyze examples/logs/real_qnx_flawed_slog2.txt \
         --scenario scenarios/brake_demo.json \
         --output examples/reports/real_qnx_flawed.html
 else
-    echo "     SKIPPED: examples/logs/real_qnx_flawed_slog2.txt not present yet"
+    echo "     NOT RUN: examples/logs/real_qnx_flawed_slog2.txt not present"
+    missing=1
 fi
 
 # --- 6. fixed demo + comparison ---------------------------------------
@@ -82,8 +84,13 @@ if [ -f examples/logs/real_qnx_fixed_slog2.txt ]; then
         --scenario scenarios/brake_demo.json \
         --output examples/reports/real_qnx_comparison.html
 else
-    echo "     SKIPPED: examples/logs/real_qnx_fixed_slog2.txt not present yet"
+    echo "     NOT RUN: examples/logs/real_qnx_fixed_slog2.txt not present"
+    missing=1
 fi
 
 echo
+if [ "$missing" -ne 0 ]; then
+    echo "NOT RUN: capture the guest slog2 logs first; nothing was analysed."
+    exit 1
+fi
 echo "Done. The two TODO(transport) steps are the only manual parts."

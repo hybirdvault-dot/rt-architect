@@ -55,9 +55,11 @@ python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
 ```
 
-> The base install is enough to run the analysis. The `.[dev]` extra adds
-> `pytest` (and, for development, `ruff`/`mypy`); without it `pytest` is not
-> available.
+The base install is enough to run the analysis. The `.[dev]` extra adds
+`pytest`; `ruff` and `mypy` are installed separately by the verification
+harness, so without it `pytest` is not available.
+
+```bash
 # Analyze the flawed demo log
 .venv/bin/rtarch analyze tests/golden/synthetic_flawed.log \
   --scenario scenarios/brake_demo.json \
@@ -100,8 +102,8 @@ the tool behaves exactly as it did before the layer existed.
 ### End-to-end smoke test
 
 ```sh
-bash scripts/smoke_test_qnx.sh sim    # host simulation, works today
-bash scripts/smoke_test_qnx.sh qnx    # real QNX once the SDP + image arrive
+bash scripts/smoke_test_qnx.sh sim    # host simulation
+bash scripts/smoke_test_qnx.sh qnx    # real QNX; needs image + serial setup (currently TODO)
 ```
 
 The smoke test asserts that the flawed log produces at least one critical
@@ -183,9 +185,9 @@ real numbers.
 
 ## Screenshots
 
-| Flawed report — 6 findings | Fixed report — clean |
+| Flawed QNX report — 8 findings (screenshot refresh pending) | Fixed QNX report — 6 findings; `SPOF-001` remains (screenshot refresh pending) |
 |---|---|
-| ![flawed report](docs/screenshots/flawed_report.png) | ![fixed report](docs/screenshots/fixed_report.png) |
+| ![Flawed QNX report, screenshot refresh pending](docs/screenshots/flawed_report.png) | ![Fixed QNX report, screenshot refresh pending](docs/screenshots/fixed_report.png) |
 
 | Second scenario (`medical_pump`) | Before / after comparison |
 |---|---|
@@ -260,7 +262,7 @@ total      = REPLY.ts_ns - SEND.ts_ns
 | `SPOF-001` | warning | A critical-path service has `in_degree > spof_min_in_degree` |
 
 Findings are ordered by severity (critical → warning → info), then by node name,
-then by rule ID. They are deduplicated by `(rule_id, node)` and numbered
+then by rule ID. They are deduplicated by `(rule_id, node, title)` and numbered
 sequentially in display order (`F-001`, `F-002`, ...).
 
 ---
@@ -308,7 +310,7 @@ than `deadline_ms × ratio`.
 
 The suite covers the parser (including the RTARCH pre-filter and malformed
 lines), metric correctness, all five rules firing on the flawed log, the fixed
-log producing zero findings, report generation, and the CLI end-to-end.
+log's remaining findings (including `SPOF-001`), report generation, and the CLI end-to-end.
 
 Golden logs live in `tests/golden/`.
 

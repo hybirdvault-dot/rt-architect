@@ -51,15 +51,16 @@ The demo runs the same tool against two architectures.
 In the flawed version, `brake_controller` is a single thread that processes
 every request in arrival order. Low-priority telemetry and diagnostics requests
 take eight times longer to service than a brake command, so a brake command
-arriving behind them waits for the full low-priority service time. RTArchitect
-reports six findings, including `BOTTLENECK-001` and `HEAD-OF-LINE-001`, with
-the evidence: brake p95 processing 13.2 ms against a 5 ms deadline, brake-command
-p95 queue wait 8.3 ms.
+arriving behind them waits for the full low-priority service time. On the genuine
+QNX 8.0 capture RTArchitect reports eight findings, including `BOTTLENECK-001`,
+`HEAD-OF-LINE-001`, and three `QUEUE-WAIT-001` findings, with the evidence: brake
+p95 processing 10.19 ms against a 5 ms deadline, and a diagnostics→brake p95 queue
+wait of 12.64 ms (n=50).
 
 The fixed version splits the service into two threads on two named channels.
 Brake commands go to a fast path; telemetry and diagnostics go to a slow path.
-Nothing else changes. The same tool, the same scenario, the same thresholds —
-`BOTTLENECK-001` and the deadline violations disappear.
+On the same scenario and thresholds, the brake controller's `CRITICAL-PATH-001`
+clears and the queue waits collapse (diagnostics→brake 12.64 ms → 0.99 ms).
 
 And `SPOF-001` stays. Splitting threads does not add redundancy. The brake
 controller is still one process, and if it dies the critical path dies with it.
@@ -94,8 +95,9 @@ MIT. See [LICENSE](../LICENSE).
 
 ### Status
 
-Phase 1 and the host simulation are complete and tested. The QNX 8.0 QEMU run
-is the remaining step; see the project README for the live status.
+The real QNX 8.0 target is complete: an SDP-built image was booted under QEMU,
+genuine `slog2` evidence was captured, and the flawed/fixed reports were generated
+from it. Remaining: record the demo video and submit by Dec 15.
 
 ---
 

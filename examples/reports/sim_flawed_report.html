@@ -277,9 +277,9 @@
           <h4>Observed</h4>
           <table>
             
-            <tr><td>p95_processing_ns</td><td>11051734</td></tr>
+            <tr><td>p95_processing_ns</td><td>11011406</td></tr>
             
-            <tr><td>p95_processing_ms</td><td>11.052</td></tr>
+            <tr><td>p95_processing_ms</td><td>11.011</td></tr>
             
             <tr><td>deadline_ns</td><td>5000000</td></tr>
             
@@ -298,7 +298,7 @@
       </div>
       <h4>Evidence</h4>
       <ul class="evidence">
-        <li>perception_service p95 processing time is 11.05 ms</li><li>the critical path deadline is 5.00 ms</li><li>processing time exceeds the deadline</li>
+        <li>perception_service p95 processing time is 11.01 ms</li><li>the critical path deadline is 5.00 ms</li><li>processing time exceeds the deadline</li>
       </ul>
       <p class="recommendation"><strong>Recommendation:</strong> Identify the worst edge on the critical path and reduce its latency.</p>
       
@@ -353,15 +353,15 @@
           <h4>Observed</h4>
           <table>
             
-            <tr><td>p95_queue_wait_ns</td><td>7710980</td></tr>
+            <tr><td>p95_queue_wait_ns</td><td>7710207</td></tr>
             
-            <tr><td>p95_queue_wait_ms</td><td>7.711</td></tr>
+            <tr><td>p95_queue_wait_ms</td><td>7.71</td></tr>
             
-            <tr><td>p95_total_ns</td><td>8830035</td></tr>
+            <tr><td>p95_total_ns</td><td>8789825</td></tr>
             
-            <tr><td>p95_total_ms</td><td>8.83</td></tr>
+            <tr><td>p95_total_ms</td><td>8.79</td></tr>
             
-            <tr><td>ratio</td><td>0.8733</td></tr>
+            <tr><td>ratio</td><td>0.8772</td></tr>
             
           </table>
         </div>
@@ -376,7 +376,7 @@
       </div>
       <h4>Evidence</h4>
       <ul class="evidence">
-        <li>p95 queue wait is 7.71 ms</li><li>p95 total latency is 8.83 ms</li><li>queue wait is 87.3% of total latency</li>
+        <li>p95 queue wait is 7.71 ms</li><li>p95 total latency is 8.79 ms</li><li>queue wait is 87.7% of total latency</li>
       </ul>
       <p class="recommendation"><strong>Recommendation:</strong> Reduce server load or increase the server thread pool; the receiver is spending more time waiting than the sender spends working.</p>
       
@@ -467,7 +467,7 @@
         <td>perception_service</td>
         <td>1</td>
         <td>1</td>
-        <td>11.052</td>
+        <td>11.011</td>
         <td>200</td>
         <td>yes</td>
         <td>3</td>
@@ -514,7 +514,7 @@
         <td>diagnostics_client &rarr; brake_controller</td>
         <td>DIAG_REQ</td>
         <td>50</td>
-        <td>0.076</td>
+        <td>0.073</td>
         <td>6.550</td>
         <td>8.289</td>
         <td>14.651</td>
@@ -524,30 +524,30 @@
         <td>perception_service &rarr; brake_controller</td>
         <td>BRAKE_CMD</td>
         <td>200</td>
-        <td>0.069</td>
-        <td>7.711</td>
-        <td>1.185</td>
-        <td>8.830</td>
+        <td>0.068</td>
+        <td>7.710</td>
+        <td>1.177</td>
+        <td>8.790</td>
       </tr>
       
       <tr>
         <td>sensor_service &rarr; perception_service</td>
         <td>SENSOR_FRAME</td>
         <td>200</td>
-        <td>0.059</td>
-        <td>0.156</td>
-        <td>11.052</td>
-        <td>11.132</td>
+        <td>0.057</td>
+        <td>0.146</td>
+        <td>11.011</td>
+        <td>11.118</td>
       </tr>
       
       <tr>
         <td>telemetry_client &rarr; brake_controller</td>
         <td>TELEMETRY_REQ</td>
         <td>100</td>
-        <td>0.071</td>
-        <td>8.036</td>
-        <td>9.108</td>
-        <td>16.133</td>
+        <td>0.070</td>
+        <td>7.982</td>
+        <td>8.976</td>
+        <td>16.107</td>
       </tr>
       
     </tbody>

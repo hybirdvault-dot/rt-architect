@@ -5,7 +5,7 @@
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m pytest          # 50 tests
+.venv/bin/python -m pytest          # 54 tests
 ```
 
 Everything below works without a QNX license or a QNX image.
@@ -15,15 +15,15 @@ Everything below works without a QNX license or a QNX image.
 **Host simulation (no QNX needed)**
 
 ```sh
-bash target/linux_sim/run_sim.sh        # flawed demo  -> 6 findings
-bash target/linux_sim/run_fixed_sim.sh  # fixed demo   -> BOTTLENECK-001 clears
-bash scripts/smoke_test_qnx.sh sim      # end-to-end assertion
+bash target/linux_sim/run_sim.sh        # flawed demo  -> multiple critical findings
+bash target/linux_sim/run_fixed_sim.sh  # fixed demo   -> queue waits collapse; host scheduler noise remains
+bash scripts/smoke_test_qnx.sh sim      # currently FAILS: BOTTLENECK-001 still fires on the fixed sim log
 ```
 
 **Real QNX 8.0 target**
 
 ```sh
-source /opt/qnx800/qnxsdp-env.sh
+source ~/qnx800/qnxsdp-env.sh
 (cd target/qnx8_demo && make)
 bash scripts/setup_qemu_local.sh
 bash scripts/boot_qnx_qemu.sh qnx80-hdd.img
@@ -31,7 +31,7 @@ bash scripts/boot_qnx_qemu.sh qnx80-hdd.img
 sh scripts/run_flawed_demo.sh
 sh scripts/extract_slog2.sh
 # back on the host:
-.venv/bin/rtarch /tmp/raw_slog2.txt -s scenarios/brake_demo.json -o report.html
+.venv/bin/rtarch analyze /tmp/raw_slog2.txt -s scenarios/brake_demo.json -o report.html
 ```
 
 ## Project layout

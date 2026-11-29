@@ -7,18 +7,23 @@ Latency model (per request, keyed by ``trace_id`` + ``msg_id``):
     total        = REPLY.ts_ns - SEND.ts_ns
 """
 
+import math
 from collections import defaultdict
 
 from .models import EdgeMetrics, NodeMetrics, Phase, RTArchEvent
 
 
 def percentile(data: list[int], p: float) -> int:
-    """Nearest-rank percentile over integers (deterministic, no interpolation)."""
+    """Nearest-rank percentile over integers (deterministic, no interpolation).
+
+    Rank = ceil(p/100 * n); the value at that 1-indexed rank is returned.
+    """
     if not data:
         return 0
     ordered = sorted(data)
-    idx = int(len(ordered) * p / 100)
-    return ordered[min(idx, len(ordered) - 1)]
+    rank = math.ceil(p / 100 * len(ordered))
+    idx = min(max(rank - 1, 0), len(ordered) - 1)
+    return ordered[idx]
 
 
 def group_triples(

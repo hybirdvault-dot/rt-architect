@@ -27,7 +27,8 @@ def _flawed():
 
 def test_percentile_is_deterministic():
     assert percentile([], 95) == 0
-    assert percentile([1, 2, 3, 4], 50) == 3
+    # nearest-rank: p50 of four values is the 2nd (rank ceil(0.5*4)=2)
+    assert percentile([1, 2, 3, 4], 50) == 2
     assert percentile([1, 2, 3, 4], 95) == 4
 
 

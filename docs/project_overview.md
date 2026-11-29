@@ -214,7 +214,7 @@ events captured off the serial console.
 |---|---|---|
 | brake p95 processing | **10.19 ms** | **0.35 ms** |
 | perception→brake p95 queue wait | 7.88 ms | **0.83 ms** |
-| telemetry→brake p95 queue wait | 10.11 ms | **0.95 ms** |
+| telemetry→brake p95 queue wait | 9.56 ms | **0.87 ms** |
 | diagnostics→brake p95 queue wait | 12.64 ms | **0.99 ms** |
 | findings | 8 | 6 |
 

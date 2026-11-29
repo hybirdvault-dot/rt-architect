@@ -163,9 +163,9 @@
   </div>
   
   <div class="meta">
-    <span>Source: <strong>examples/logs/fixed_demo_slog2.txt</strong></span>
-    <span>Size: <strong>2057 bytes</strong></span>
-    <span>SHA-256: <strong>3793ef61f34d1679adc50a2baa0072cbccf325ae67ead77bc1ee35677009c701</strong></span>
+    <span>Source: <strong>tests/golden/synthetic_fixed.log</strong></span>
+    <span>Size: <strong>2012 bytes</strong></span>
+    <span>SHA-256: <strong>9e683f4a2a8ccfa085a499b1fc1e968afb15453cbe7bfebe1881e0039683d991</strong></span>
   </div>
   
 </header>
@@ -173,22 +173,56 @@
 <main>
   <div class="summary">
     <div class="card critical"><span class="number">0</span><span class="label">Critical</span></div>
-    <div class="card warning"><span class="number">0</span><span class="label">Warning</span></div>
+    <div class="card warning"><span class="number">1</span><span class="label">Warning</span></div>
     <div class="card info"><span class="number">0</span><span class="label">Info</span></div>
-    <div class="card neutral"><span class="number">6</span><span class="label">Services</span></div>
+    <div class="card neutral"><span class="number">5</span><span class="label">Services</span></div>
     <div class="card neutral"><span class="number">4</span><span class="label">IPC Edges</span></div>
   </div>
 
   <h2>Findings</h2>
   
-    <div class="clean">
-      <p class="ok">No deterministic findings. The architecture satisfies every configured rule.</p>
-    </div>
+    
+    <article class="finding warning">
+      <div class="finding-head">
+        <span class="badge warning">warning</span>
+        <span class="rule">SPOF-001</span>
+        <span class="fid">F-001</span>
+      </div>
+      <h3>brake_controller is a single point of failure</h3>
+      <p class="condition"><strong>Condition:</strong> <code>on_critical_path AND in_degree &gt; 2</code></p>
+      <div class="grid">
+        <div>
+          <h4>Observed</h4>
+          <table>
+            
+            <tr><td>in_degree</td><td>3</td></tr>
+            
+            <tr><td>on_critical_path</td><td>True</td></tr>
+            
+          </table>
+        </div>
+        <div>
+          <h4>Thresholds</h4>
+          <table>
+            
+            <tr><td>spof_min_in_degree</td><td>2</td></tr>
+            
+          </table>
+        </div>
+      </div>
+      <h4>Evidence</h4>
+      <ul class="evidence">
+        <li>brake_controller is on the critical path</li><li>brake_controller has in-degree 3</li><li>if this node fails, the critical path fails</li>
+      </ul>
+      <p class="recommendation"><strong>Recommendation:</strong> Add redundancy or failover for this service, or distribute its responsibility across independent services.</p>
+      
+    </article>
+    
   
 
   
   <h2>Service Interaction Graph</h2>
-  <div class="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 418" width="100%" role="img" aria-label="Service interaction graph"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/></marker></defs><rect x="0" y="0" width="984" height="418" fill="#0d1117"/><line x1="216.0" y1="163.0" x2="288.0" y2="209.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="252.0" y="181.0" text-anchor="middle" class="edge-label">SENSOR_FRAME</text><line x1="456.0" y1="209.0" x2="528.0" y2="163.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="492.0" y="181.0" text-anchor="middle" class="edge-label">BRAKE_CMD</text><line x1="216.0" y1="255.0" x2="288.0" y2="117.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="252.0" y="181.0" text-anchor="middle" class="edge-label">TELEMETRY_REQ</text><line x1="216.0" y1="71.0" x2="288.0" y2="117.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="252.0" y="89.0" text-anchor="middle" class="edge-label">DIAG_REQ</text><g class="node" transform="translate(48.0,48.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">diagnostics_client</text></g><g class="node critical" transform="translate(48.0,140.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">sensor_service</text></g><g class="node" transform="translate(48.0,232.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">telemetry_client</text></g><g class="node" transform="translate(288.0,94.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">brake_controller_slow</text></g><g class="node critical" transform="translate(288.0,186.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">perception_service</text></g><g class="node" transform="translate(528.0,140.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">brake_controller_fast</text></g></svg></div>
+  <div class="graph"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 418" width="100%" role="img" aria-label="Service interaction graph"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#718096"/></marker></defs><rect x="0" y="0" width="984" height="418" fill="#0d1117"/><line x1="216.0" y1="163.0" x2="288.0" y2="163.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="252.0" y="158.0" text-anchor="middle" class="edge-label">SENSOR_FRAME</text><line x1="456.0" y1="163.0" x2="528.0" y2="163.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="492.0" y="158.0" text-anchor="middle" class="edge-label">BRAKE_CMD</text><line x1="216.0" y1="255.0" x2="528.0" y2="163.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="372.0" y="204.0" text-anchor="middle" class="edge-label">TELEMETRY_REQ</text><line x1="216.0" y1="71.0" x2="528.0" y2="163.0" stroke="#718096" stroke-width="1.5" marker-end="url(#arrow)"/><text x="372.0" y="112.0" text-anchor="middle" class="edge-label">DIAG_REQ</text><g class="node" transform="translate(48.0,48.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">diagnostics_client</text></g><g class="node critical" transform="translate(48.0,140.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">sensor_service</text></g><g class="node" transform="translate(48.0,232.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">telemetry_client</text></g><g class="node critical" transform="translate(288.0,140.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">perception_service</text></g><g class="node critical has-finding" transform="translate(528.0,140.0)"><rect width="168" height="46" rx="9" ry="9"/><text x="84.0" y="23.0" text-anchor="middle" dominant-baseline="central">brake_controller</text></g></svg></div>
   <div class="legend">
     <span><span class="swatch critical"></span> On critical path</span>
     <span><span class="swatch has-finding"></span> Has a finding</span>
@@ -208,25 +242,14 @@
     <tbody>
       
       <tr>
-        <td>brake_controller_fast</td>
-        <td>1</td>
+        <td>brake_controller</td>
+        <td>3</td>
         <td>0</td>
         <td>2.000</td>
-        <td>1</td>
-        <td>no</td>
+        <td>3</td>
+        <td>yes</td>
         <td>0</td>
-        <td>0.0%</td>
-      </tr>
-      
-      <tr>
-        <td>brake_controller_slow</td>
-        <td>2</td>
-        <td>0</td>
-        <td>1.000</td>
-        <td>2</td>
-        <td>no</td>
-        <td>0</td>
-        <td>100.0%</td>
+        <td>66.7%</td>
       </tr>
       
       <tr>
@@ -288,7 +311,7 @@
     <tbody>
       
       <tr>
-        <td>diagnostics_client &rarr; brake_controller_slow</td>
+        <td>diagnostics_client &rarr; brake_controller</td>
         <td>DIAG_REQ</td>
         <td>1</td>
         <td>0.500</td>
@@ -298,7 +321,7 @@
       </tr>
       
       <tr>
-        <td>perception_service &rarr; brake_controller_fast</td>
+        <td>perception_service &rarr; brake_controller</td>
         <td>BRAKE_CMD</td>
         <td>1</td>
         <td>0.200</td>
@@ -318,7 +341,7 @@
       </tr>
       
       <tr>
-        <td>telemetry_client &rarr; brake_controller_slow</td>
+        <td>telemetry_client &rarr; brake_controller</td>
         <td>TELEMETRY_REQ</td>
         <td>1</td>
         <td>0.500</td>
