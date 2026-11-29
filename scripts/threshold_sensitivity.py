@@ -11,17 +11,16 @@ Usage:
 
 import argparse
 import copy
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rtarch.graph import build_graph  # noqa: E402
-from rtarch.metrics import compute_edge_metrics, compute_node_metrics  # noqa: E402
-from rtarch.parser import parse_log  # noqa: E402
-from rtarch.rules import run_rules  # noqa: E402
-from rtarch.scenario import load_scenario  # noqa: E402
+from rtarch.graph import build_graph
+from rtarch.metrics import compute_edge_metrics, compute_node_metrics
+from rtarch.parser import parse_log
+from rtarch.rules import run_rules
+from rtarch.scenario import load_scenario
 
 
 def verdicts(events, scenario):
