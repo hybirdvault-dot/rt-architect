@@ -72,7 +72,11 @@ if [ -z "$QCC_BIN" ]; then
     exit 1
 fi
 echo "qcc: $QCC_BIN"
-qcc -V 2>&1 | head -1 || true
+if ! qcc -V >/dev/null 2>&1; then
+    echo "ERROR: qcc at $QCC_BIN did not run" >&2
+    exit 1
+fi
+qcc -V 2>&1 | head -1
 
 echo
 echo "Building the demo services ..."

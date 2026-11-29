@@ -36,13 +36,19 @@ mkdir -p "$DEB_DIR" "$PREFIX/bin"
 cd "$DEB_DIR"
 
 echo "Downloading QEMU packages into $DEB_DIR ..."
+missing=0
 for pkg in "${PACKAGES[@]}"; do
     if apt-get download "$pkg" >/dev/null 2>&1; then
         echo "  ok   $pkg"
     else
         echo "  MISS $pkg" >&2
+        missing=1
     fi
 done
+if [ "$missing" -ne 0 ]; then
+    echo "ERROR: one or more QEMU packages could not be downloaded" >&2
+    exit 1
+fi
 
 echo "Extracting into $PREFIX ..."
 for deb in ./*.deb; do

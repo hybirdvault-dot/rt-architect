@@ -181,6 +181,27 @@ splitting threads does not add redundancy. See
 [docs/qnx_sdp_target.md](docs/qnx_sdp_target.md) for the full procedure and the
 real numbers.
 
+### Evidence of QNX use (claim → file)
+
+| QNX facility | Where |
+|---|---|
+| Native message passing (`MsgSend`/`MsgReceive`/`MsgReply`, `ChannelCreate`, pulses) | `target/qnx8_demo/include/rtarch_ipc.h`, `target/qnx8_demo/*/main.c` |
+| `slog2` registration and logging | `rtarch_ipc.h` (`slog2_register`, `SLOG2_INFO`); capture in `examples/logs/real_qnx_*.txt` |
+| Real-time priorities and channels | `pthread_setschedparam(..., SCHED_FIFO, ...)`; two named channels (`rtarch/brake_fast`, `rtarch/brake_slow`) |
+| Kernel lifecycle correctness | `MsgError(rcvid, ENOTSUP)` for unknown kinds; `_NTO_CHF_UNBLOCK`; pulse wake; bounded join |
+| Target build and boot | `target/qnx8_demo/Makefile` + `common.mk` (`qcc`), QEMU target via `scripts/boot_qnx_qemu.sh` |
+| Capture provenance | 1655 `RTARCH` events; each report footer carries source path, size and SHA-256 |
+
+### How this differs from QNX System Profiler / Tracealyzer
+
+SAT and Tracealyzer show a **timeline** of kernel events. RTArchitect reconstructs
+the **service architecture** and returns **recomputable verdicts** — condition,
+observed values, threshold — plus a controlled flawed-vs-fixed comparison. It is a
+complementary layer: SAT explains *what the kernel did*, RTArchitect argues *what is
+wrong with the design* and shows the evidence. The rule engine is
+scenario-driven, so the same binary analyses any QNX system that emits `RTARCH`
+events.
+
 ---
 
 ## Screenshots
