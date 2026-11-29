@@ -67,3 +67,20 @@ Findings are sorted by:
 
 They are deduplicated by `(rule_id, node, title)` and numbered sequentially in final
 display order (`F-001`, `F-002`, ...).
+
+## Threshold sensitivity
+
+Thresholds are perturbed ±20% one at a time on the committed QNX capture
+(`scripts/threshold_sensitivity.py examples/logs/real_qnx_flawed_slog2.txt
+scenarios/brake_demo.json`). Of the seven thresholds, five leave the verdict
+unchanged; two move it:
+
+| Threshold | −20% | +20% | Effect at +20% |
+|---|---|---|---|
+| `queue_wait_ratio` | 8 | 6 | the two marginal edges (telemetry 0.52, diagnostics 0.57) stop firing; the perception edge (0.78) still does |
+| `low_priority_work_ratio` | 8 | 7 | `HEAD-OF-LINE-001` no longer fires |
+
+So `BOTTLENECK-001`, both `CRITICAL-PATH-001`, `SPOF-001` and the perception
+`QUEUE-WAIT-001` are robust to a 20% threshold nudge; `HEAD-OF-LINE-001` and the
+marginal `QUEUE-WAIT-001` findings are threshold-sensitive and should be read as
+such. The script prints this table and exits 0; it is deterministic.
