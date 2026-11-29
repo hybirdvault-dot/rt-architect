@@ -50,6 +50,19 @@ def _completed_triples(
     return completed
 
 
+def edge_sample_vectors(events: list[RTArchEvent]) -> dict[str, dict[str, list[int]]]:
+    """Raw latency samples per edge, for uncertainty estimation."""
+    triples = group_triples(events)
+    vectors: dict[str, dict[str, list[int]]] = {}
+    for send, recv, reply in _completed_triples(triples):
+        key = f"{send.src_name}->{recv.dst_name}"
+        slot = vectors.setdefault(key, {"queue": [], "processing": [], "total": []})
+        slot["queue"].append(recv.ts_ns - send.ts_ns)
+        slot["processing"].append(reply.ts_ns - recv.ts_ns)
+        slot["total"].append(reply.ts_ns - send.ts_ns)
+    return vectors
+
+
 def compute_edge_metrics(events: list[RTArchEvent]) -> dict[str, EdgeMetrics]:
     """Compute per-edge latency metrics from complete SEND/RECV/REPLY triples."""
     triples = group_triples(events)

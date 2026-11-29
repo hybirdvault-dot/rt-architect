@@ -171,6 +171,7 @@ def generate_report(
     graph=None,
     source_path: str | None = None,
     generated_at: str | None = None,
+    uncertainty: dict | None = None,
 ) -> str:
     """Render the HTML report to ``output_path`` and return the written path."""
     env = Environment(
@@ -192,6 +193,7 @@ def generate_report(
         svg_graph=svg_graph,
         generated_at=generated_at or "n/a",
         provenance=provenance,
+        uncertainty=uncertainty or {},
     )
 
     absolute_path = os.path.abspath(output_path)

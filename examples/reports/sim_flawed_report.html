@@ -500,11 +500,15 @@
   </table>
 
   <h2>Edge Metrics</h2>
+  <p class="note">Count is n. 95% CIs are bootstrap percentile intervals
+  (2000 resamples, seed 0) — a point estimate without its interval is not
+  evidence.</p>
   <table>
     <thead>
       <tr>
         <th>Edge</th><th>Message type</th><th>Count</th>
         <th>P50 queue (ms)</th><th>P95 queue (ms)</th>
+        <th>P95 queue 95% CI (ms)</th>
         <th>P95 processing (ms)</th><th>P95 total (ms)</th>
       </tr>
     </thead>
@@ -516,6 +520,7 @@
         <td>50</td>
         <td>0.073</td>
         <td>6.550</td>
+        <td class="ci">[1.70, 7.68]</td>
         <td>8.289</td>
         <td>14.651</td>
       </tr>
@@ -526,6 +531,7 @@
         <td>200</td>
         <td>0.068</td>
         <td>7.710</td>
+        <td class="ci">[7.03, 8.10]</td>
         <td>1.177</td>
         <td>8.790</td>
       </tr>
@@ -536,6 +542,7 @@
         <td>200</td>
         <td>0.057</td>
         <td>0.146</td>
+        <td class="ci">[0.10, 0.49]</td>
         <td>11.011</td>
         <td>11.118</td>
       </tr>
@@ -546,6 +553,7 @@
         <td>100</td>
         <td>0.070</td>
         <td>7.982</td>
+        <td class="ci">[0.99, 8.13]</td>
         <td>8.976</td>
         <td>16.107</td>
       </tr>

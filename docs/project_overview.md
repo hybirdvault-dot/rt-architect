@@ -213,10 +213,13 @@ events captured off the serial console.
 | Metric | Flawed | Fixed |
 |---|---|---|
 | brake p95 processing | **10.19 ms** | **0.35 ms** |
-| perception→brake p95 queue wait | 7.88 ms | **0.83 ms** |
-| telemetry→brake p95 queue wait | 9.56 ms | **0.87 ms** |
-| diagnostics→brake p95 queue wait | 12.64 ms | **0.99 ms** |
+| perception→brake p95 queue wait | 7.88 ms [6.79, 8.59], n=201 | **0.83 ms** [0.76, 0.93] |
+| telemetry→brake p95 queue wait | 9.56 ms [2.18, 11.80], n=100 | **0.87 ms** [0.72, 1.20] |
+| diagnostics→brake p95 queue wait | 12.64 ms [10.16, 14.85], n=50 | **0.99 ms** [0.69, 1.86] |
 | findings | 8 | 6 |
+
+Brackets are bootstrap 95% CIs (2000 resamples, seed 0); n is the sample count.
+Both are printed in the report itself, so the interval travels with the estimate.
 
 All five rules fire on the flawed log. `BOTTLENECK-001` and the brake's
 `CRITICAL-PATH-001` clear on the fixed log. `SPOF-001` correctly remains —

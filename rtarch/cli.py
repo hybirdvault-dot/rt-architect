@@ -11,6 +11,7 @@ from .parser import parse_log_with_stats
 from .report import generate_report, log_generated_at
 from .rules import run_rules
 from .scenario import load_scenario
+from .uncertainty import edge_p95_queue_ci, format_ms_ci
 
 app = typer.Typer(
     help="RTArchitect — deterministic-first QNX IPC architectural analysis.",
@@ -140,6 +141,10 @@ def analyze(
     written = generate_report(
         findings, node_metrics, edge_metrics, scenario, output, graph=graph,
         source_path=log_file, generated_at=log_generated_at(events),
+        uncertainty={
+            key: {"p95_queue": format_ms_ci(lo, hi)}
+            for key, (lo, hi) in edge_p95_queue_ci(events).items()
+        },
     )
     console.print(f"[bold green]Report written to:[/bold green] {written}")
 

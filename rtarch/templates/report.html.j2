@@ -260,11 +260,15 @@
   </table>
 
   <h2>Edge Metrics</h2>
+  <p class="note">Count is n. 95% CIs are bootstrap percentile intervals
+  (2000 resamples, seed 0) — a point estimate without its interval is not
+  evidence.</p>
   <table>
     <thead>
       <tr>
         <th>Edge</th><th>Message type</th><th>Count</th>
         <th>P50 queue (ms)</th><th>P95 queue (ms)</th>
+        <th>P95 queue 95% CI (ms)</th>
         <th>P95 processing (ms)</th><th>P95 total (ms)</th>
       </tr>
     </thead>
@@ -276,6 +280,7 @@
         <td>{{ m.count }}</td>
         <td>{{ "%.3f"|format(m.p50_queue_wait_ns / 1000000) }}</td>
         <td>{{ "%.3f"|format(m.p95_queue_wait_ns / 1000000) }}</td>
+        <td class="ci">{{ uncertainty.get(key, {}).get("p95_queue", "&mdash;") }}</td>
         <td>{{ "%.3f"|format(m.p95_processing_ns / 1000000) }}</td>
         <td>{{ "%.3f"|format(m.p95_total_ns / 1000000) }}</td>
       </tr>

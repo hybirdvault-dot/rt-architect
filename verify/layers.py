@@ -247,6 +247,29 @@ def layer4(scorecard: Scorecard) -> None:
                 pass
     _add(scorecard, 4, "no ELF binaries tracked", not elfs, "P1", "none" if not elfs else ", ".join(elfs))
 
+    # History matters too: a blob can be gone from the tree and still live in a
+    # past commit, where it is cloned by every judge. Inspect each blob at the
+    # commit that added it (not the current working tree).
+    hist_elfs = []
+    r = _run(["git", "log", "--all", "--diff-filter=A", "--name-only", "--format=%H"], cwd=REPO)
+    commit = ""
+    for line in r.stdout.splitlines():
+        if not line:
+            continue
+        if not line.startswith((" ", "\t")) and len(line) == 40 and ":" not in line:
+            commit = line.strip()
+            continue
+        path = line.strip()
+        if not path or not commit:
+            continue
+        blob = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=REPO,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              check=False)
+        if blob.stdout[:4] == b"\x7fELF":
+            hist_elfs.append(f"{path} ({commit[:8]})")
+    _add(scorecard, 4, "no ELF binaries in git history", not hist_elfs, "P1",
+         "none" if not hist_elfs else ", ".join(hist_elfs[:4]))
+
     gi = _read(os.path.join(REPO, ".gitignore"))
     _add(scorecard, 4, ".gitignore covers target bin", "target/qnx8_demo/bin/" in gi, "P1",
          "covered" if "target/qnx8_demo/bin/" in gi else "missing")
@@ -674,7 +697,12 @@ def layer10_coverage(scorecard: Scorecard) -> None:
                 r"/[A-Za-z0-9_./-]+", text):
             if text[match.end():].lstrip().startswith("= local/"):
                 continue                      # mkqnximage snippet source, not a repo path
-            referenced.add(match.group(0))
+            path = match.group(0)
+            if text[match.end():].startswith("*"):
+                continue                      # glob, e.g. examples/logs/real_qnx_*.txt
+            if re.fullmatch(r"rtarch/brake_(fast|slow)", path):
+                continue                      # QNX channel names, not repo paths
+            referenced.add(path)
     missing = [p for p in sorted(referenced) if not os.path.exists(os.path.join(REPO, p))]
     _add(scorecard, 10, "L1.5 every doc-referenced path exists", not missing, "P1",
          f"{len(referenced)} paths checked" if not missing else "missing: " + ", ".join(missing[:6]))
