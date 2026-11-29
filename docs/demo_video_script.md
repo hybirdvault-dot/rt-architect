@@ -272,7 +272,7 @@ Open source. MIT. Built for QNX 8.0.
 
 ## Recording checklist
 
-- [ ] `pytest -q` is green before you roll (the 2:30 claim is 54 tests)
+- [ ] `pytest -q` is green before you roll (the 2:30 claim is 64 tests)
 - [ ] The simulation run at 0:10 has at least 1 500 events
 - [ ] The report at 0:30 is the one generated at 0:20 (do not regenerate)
 - [ ] The comparison report at 1:20 is generated in the same take

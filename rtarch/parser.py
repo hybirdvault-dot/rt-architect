@@ -98,6 +98,12 @@ def parse_event(line: str) -> RTArchEvent | None:
     if event.msg_type not in KNOWN_MSG_TYPES:
         return None
 
+    if pairs.get("seq") is not None:
+        try:
+            event.seq = int(pairs["seq"])
+        except ValueError:
+            return None
+
     return event
 
 
@@ -118,6 +124,28 @@ def parse_log_with_stats(raw_log_path: str) -> tuple[list[RTArchEvent], int]:
             events.append(event)
 
     return events, skipped
+
+
+def parse_log_with_loss(raw_log_path: str) -> tuple[list[RTArchEvent], int, dict[str, int]]:
+    """Parse a log and report ring-buffer loss.
+
+    Returns ``(events, skipped, dropped)``. ``dropped`` counts, per source
+    service, how many sequence numbers were missed between consecutive events
+    that carry a ``seq`` field (schema v1.1). slog2 is a ring buffer: under load
+    it overwrites, so a gap is loss, not absence — and it must be reported
+    rather than silently averaged away. Logs without ``seq`` report ``{}``.
+    """
+    events, skipped = parse_log_with_stats(raw_log_path)
+    last: dict[str, int] = {}
+    dropped: dict[str, int] = {}
+    for event in events:
+        if event.seq is None:
+            continue
+        previous = last.get(event.src_name)
+        last[event.src_name] = event.seq
+        if previous is not None and event.seq > previous + 1:
+            dropped[event.src_name] = dropped.get(event.src_name, 0) + (event.seq - previous - 1)
+    return events, skipped, dropped
 
 
 def parse_log(raw_log_path: str) -> list[RTArchEvent]:

@@ -166,6 +166,13 @@ static inline void rtarch_log(
     int dst_pid, const char *dst_name,
     const char *msg_type, int prio)
 {
+#ifdef RTARCH_DISABLE
+    /* Observer-effect benchmark: compile the instrumentation out entirely. */
+    (void)trace_id; (void)msg_id; (void)phase;
+    (void)src_pid; (void)src_name; (void)dst_pid;
+    (void)dst_name; (void)msg_type; (void)prio;
+    return;
+#else
     if (_rtarch_buf == NULL) {
         return;
     }
@@ -180,6 +187,7 @@ static inline void rtarch_log(
            src_pid, src_name,
            dst_pid, dst_name,
            msg_type, prio);
+#endif
 }
 
 static inline void rtarch_log_send(

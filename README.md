@@ -28,7 +28,7 @@ optional later layer — the tool never depends on it.
 - [x] Deterministic 5-rule engine, ordered and deduplicated
 - [x] Self-contained HTML report with a static SVG service graph
 - [x] Typer + Rich CLI
-- [x] `pytest` suite — 54 tests
+- [x] `pytest` suite — 64 tests
 - [x] Three scenarios: `brake_demo` (deadline 5 ms), `medical_pump` (deadline 2 ms), `industrial_robot` (deadline 1 ms)
 - [x] Side-by-side comparison report (`rtarch compare`)
 - [x] QNX 8.0 target instrumentation (`rtarch_ipc.h`) — API verified against the QNX 8.0 library reference
@@ -207,6 +207,34 @@ scenario-driven, so the same binary analyses any QNX system that emits `RTARCH`
 events.
 
 ---
+
+## Benchmarks, uncertainty and gates
+
+- **Bootstrap confidence intervals** on every edge p95 (2000 resamples, seed 0) —
+  the report prints `12.64 [10.16, 14.85]`, `n=50`. A point estimate without its
+  interval is not evidence.
+- **Labeled scenario suite** (`bench/labeled_suite.py`): 10 scenarios with
+  declared ground truth, including negatives where rules must *not* fire
+  (healthy, high-load-but-meets-deadline, true redundancy). Current result:
+  precision 1.00 / recall 1.00 per rule, 0 false positives, 0 misses. The
+  SPOF-clears case (a second brake process) is one of the negatives.
+- **Threshold sensitivity** (`scripts/threshold_sensitivity.py`): each threshold
+  perturbed ±20% on the committed QNX capture. 5 of 7 are stable;
+  `HEAD-OF-LINE-001` and the marginal `QUEUE-WAIT-001` findings move — the script
+  prints which, so "arbitrary thresholds" is answered with data.
+- **Metamorphic properties** (`tests/test_metamorphic.py`): time-shift, line-order
+  and duration-scale invariance, re-run idempotence, truncation tolerance, and a
+  negative-duration guard.
+- **Event-loss detection** (schema v1.1 `seq` field): slog2 is a ring buffer, so a
+  gap between consecutive sequence numbers is reported as loss
+  (`parse_log_with_loss`) instead of being silently averaged away. v1.0 captures
+  without `seq` report no loss.
+- **Observer effect** (`scripts/observer_effect.sh`): the same workload with the
+  instrumentation compiled in vs `RTARCH_DISABLE`. On the host simulation the
+  delta is at the noise floor; the on-target number needs the QEMU image.
+- **CI gate**: `rtarch analyze ... --fail-on critical` exits 1 on any critical
+  finding and `--json` emits a machine-readable verdict with provenance
+  (path, size, SHA-256). Exit codes: 0 pass, 1 gate tripped or error, 2 not run.
 
 ## Screenshots
 

@@ -31,6 +31,9 @@ class RTArchEvent(BaseModel):
     dst_name: str
     msg_type: str
     prio: int
+    # Optional per-producer sequence number (schema v1.1). Used to detect
+    # slog2 ring-buffer loss; absent in v1.0 captures.
+    seq: int | None = None
 
 
 class EdgeMetrics(BaseModel):

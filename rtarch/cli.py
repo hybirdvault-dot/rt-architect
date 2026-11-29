@@ -1,5 +1,8 @@
 """RTArchitect command-line interface (Typer + Rich)."""
 
+import json
+import os
+
 import typer
 from rich.console import Console
 from rich.panel import Panel
@@ -8,7 +11,7 @@ from rich.table import Table
 from .graph import build_graph
 from .metrics import compute_edge_metrics, compute_node_metrics
 from .parser import parse_log_with_stats
-from .report import generate_report, log_generated_at
+from .report import file_provenance, generate_report, log_generated_at
 from .rules import run_rules
 from .scenario import load_scenario
 from .uncertainty import edge_p95_queue_ci, format_ms_ci
@@ -18,6 +21,47 @@ app = typer.Typer(
     add_completion=False,
 )
 console = Console()
+
+_SEVERITY_RANK = {"critical": 3, "warning": 2, "info": 1}
+
+
+def _fail_on_count(findings, level: str) -> int:
+    """How many findings are at or above the --fail-on severity."""
+    if level == "never":
+        return 0
+    floor = _SEVERITY_RANK.get(level)
+    if floor is None:
+        raise ValueError(f"unknown --fail-on level: {level}")
+    return sum(1 for f in findings if _SEVERITY_RANK.get(f.severity, 0) >= floor)
+
+
+def _write_json(path, log_file, scenario, events, skipped, findings, counts, fail_on) -> None:
+    payload = {
+        "tool": "rtarchitect",
+        "scenario": scenario.get("scenario"),
+        "log": os.path.abspath(log_file),
+        "provenance": file_provenance(log_file),
+        "events": len(events),
+        "malformed_skipped": skipped,
+        "counts": counts,
+        "findings": [
+            {
+                "id": f.finding_id,
+                "rule_id": f.rule_id,
+                "severity": f.severity,
+                "node": f.node,
+                "title": f.title,
+                "condition": f.condition,
+                "observed": f.observed,
+                "thresholds": f.thresholds,
+            }
+            for f in findings
+        ],
+        "fail_on": fail_on,
+        "violations": _fail_on_count(findings, fail_on),
+    }
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2, sort_keys=True)
 
 
 @app.callback()
@@ -51,6 +95,19 @@ def analyze(
         help=(
             "Add optional AI explanations. Requires API_BASE_URL and API_KEY. "
             "Falls back to deterministic templates on any failure."
+        ),
+    ),
+    json_out: str = typer.Option(
+        "",
+        "--json",
+        help="Also write a machine-readable JSON verdict to this path.",
+    ),
+    fail_on: str = typer.Option(
+        "never",
+        "--fail-on",
+        help=(
+            "Exit 1 if findings at or above this severity exist: "
+            "never | info | warning | critical (default: never)."
         ),
     ),
 ) -> None:
@@ -147,6 +204,19 @@ def analyze(
         },
     )
     console.print(f"[bold green]Report written to:[/bold green] {written}")
+
+    if json_out:
+        _write_json(json_out, log_file, scenario, events, skipped,
+                    findings, counts, fail_on)
+        console.print(f"[bold green]JSON verdict:[/bold green] {json_out}")
+
+    violations = _fail_on_count(findings, fail_on)
+    if violations:
+        console.print(
+            f"[red]--fail-on {fail_on}: {violations} finding(s) at or above "
+            f"that severity[/red]"
+        )
+        raise typer.Exit(code=1)
 
 
 @app.command()

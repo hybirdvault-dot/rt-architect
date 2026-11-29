@@ -6,7 +6,7 @@
 .venv/bin/python -m pytest
 ```
 
-54 tests cover:
+64 tests cover:
 
 - **Parser** — golden log parsing, field values, `RTARCH` pre-filter, malformed
   line skipping, empty files, and tolerance of real slog2 line prefixes.

@@ -7,7 +7,7 @@ backed by a file, a test, or a captured log.
 - **Repo:** <https://github.com/hybirdvault-dot/rt-architect>
 - **Original design doc:** `rtarchitect-full-system-design.md` (supplied at kick-off)
 - **Status:** build complete, real QNX evidence captured, CI green
-- **Last verified:** 54 tests passing (commit count is a snapshot; see `git log`)
+- **Last verified:** 64 tests passing (commit count is a snapshot; see `git log`)
 
 ---
 
@@ -231,7 +231,7 @@ splitting threads does not add redundancy.
 
 ### Tests
 
-54 tests across parser, metrics, rules, report and CLI. CI green on Python
+64 tests across parser, metrics, rules, report and CLI. CI green on Python
 3.10 / 3.11 / 3.12, plus an end-to-end smoke test.
 
 ---

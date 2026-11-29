@@ -5,7 +5,7 @@
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m pytest          # 54 tests
+.venv/bin/python -m pytest          # 64 tests
 ```
 
 Everything below works without a QNX license or a QNX image.
