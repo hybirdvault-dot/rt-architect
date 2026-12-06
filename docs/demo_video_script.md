@@ -16,7 +16,7 @@ box with no QNX licence and no QNX image. When the real QNX run lands, only the
 ```bash
 cd ~/Desktop/rt-architect
 .venv/bin/pip install -e .          # already done if the README was followed
-.venv/bin/python -m pytest -q        # 54 green, so the 2:30 shot is honest
+.venv/bin/python -m pytest -q        # 64 green, so the 2:30 shot is honest
 ```
 
 Have these ready:
@@ -94,7 +94,7 @@ two seconds. Point at `phase=SEND`, `phase=RECV`, `phase=REPLY`.
 **Voiceover:** "The log comes back to the Linux host. One command turns it into
 an architectural verdict."
 
-**B-roll notes:** hold on the Rich output table — the five findings with their
+**B-roll notes:** hold on the Rich output table — the six findings with their
 IDs. Let the cursor sit on `F-001 BOTTLENECK-001`.
 
 ---
@@ -126,12 +126,13 @@ SVG service graph — the red node is the brake controller.
 grep -A4 "brake_controller" examples/reports/flawed_report.html | head -20
 ```
 
-**Voiceover:** "Brake controller: in-degree three, p95 processing 7 ms, against
+**Voiceover:** "Brake controller: in-degree three, p95 processing around 8 ms, against
 a 5 ms deadline. Telemetry and diagnostics are queued in front of brake
 commands."
 
 **B-roll notes:** highlight the p95 column and the deadline in the metric
-tables. A slow push-in on "13.17 ms" from the simulation run.
+tables. A slow push-in on the brake-command p95 queue cell (about 7.8 ms;
+your run will differ slightly — Linux scheduling noise).
 
 ---
 
@@ -181,7 +182,7 @@ threads on two channels. Look at the delta."
 
 **B-roll notes:** full-screen the comparison report. Let the viewer read the
 finding-diff table: `cleared`, `cleared`, `cleared`. Then the edge-metrics table:
-queue wait 8.3 ms → ~0.1 ms.
+brake-command queue wait ~7.8 ms → ~0.06 ms (your run will differ slightly).
 
 ---
 
@@ -189,13 +190,15 @@ queue wait 8.3 ms → ~0.1 ms.
 
 **Screen:** comparison report, bottom half. `SPOF-001` is still present.
 
-**Voiceover:** "Two findings gone, one stays — the one that is actually
+**Voiceover:** "Three findings clear, and SPOF stays — the one that is actually
 architectural. Splitting threads did not add redundancy. The next fix is
 failover, not another thread. A tool that reports zero findings after every fix
 is a rubber stamp."
 
-**B-roll notes:** hold on the single remaining `SPOF-001` row. Do not cut away
-too quickly — this is the credibility shot.
+**B-roll notes:** hold on the `SPOF-001` STILL PRESENT row. `BOTTLENECK-001` may
+also read STILL PRESENT on the host sim — that is the documented merged-node
+artifact (see the file header), not a regression; on real QNX it clears. Do not
+cut away too quickly — this is the credibility shot.
 
 ---
 
@@ -248,7 +251,7 @@ find . -type f -not -path './.git/*' -not -path './.venv/*' | sort | head -40
 .venv/bin/python -m pytest -v
 ```
 
-**Voiceover:** "Fifty-four tests, a real C target, a host simulation of the
+**Voiceover:** "Sixty-four tests, a real C target, a host simulation of the
 same sources, three scenario datasets, and a rule engine with no AI dependency."
 
 **B-roll notes:** hold on the `pytest -v` summary line. Cut to

@@ -316,13 +316,13 @@ rtarch compare baseline.log candidate.log --scenario scenarios/brake_demo.json \
 
 ## Screenshots
 
-| Flawed QNX report — 8 findings (screenshot refresh pending) | Fixed QNX report — 6 findings; `SPOF-001` remains (screenshot refresh pending) |
+| Flawed QNX 8.0 report — 8 findings | Fixed QNX 8.0 report — 6 findings; `SPOF-001` remains |
 |---|---|
-| ![Flawed QNX report, screenshot refresh pending](docs/screenshots/flawed_report.png) | ![Fixed QNX report, screenshot refresh pending](docs/screenshots/fixed_report.png) |
+| ![Flawed QNX 8.0 report — 8 findings](docs/screenshots/report_flawed_findings.png) | ![Fixed QNX 8.0 report — 6 findings, SPOF-001 remains](docs/screenshots/report_fixed_findings.png) |
 
 | Second scenario (`medical_pump`) | Before / after comparison |
 |---|---|
-| ![medical pump report](docs/screenshots/medical_pump_report.png) | ![comparison report](docs/screenshots/comparison_report.png) |
+| ![medical pump report](docs/screenshots/medical_pump_report.png) | ![before / after comparison — BOTTLENECK-001 cleared, SPOF-001 remains](docs/screenshots/report_comparison.png) |
 
 | Service interaction graph |
 |---|
