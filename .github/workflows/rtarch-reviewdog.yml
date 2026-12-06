@@ -1,0 +1,58 @@
+# RTArchitect as a PR gatekeeper via Reviewdog.
+#
+# On every pull request the deterministic analyser runs on the committed
+# sample capture, emits SARIF, and Reviewdog posts each finding as an inline
+# PR comment — the same developer workflow as SonarQube / GitHub code scanning.
+#
+# To gate on YOUR own QNX logs, replace the sample path with your capture and
+# add `--fail-on critical` so a bad architecture fails the merge.
+
+name: rtarch-reviewdog
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  rtarch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install RTArchitect
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Analyse QNX IPC capture
+        run: |
+          rtarch analyze examples/logs/real_qnx_flawed_slog2.txt \
+            --scenario scenarios/brake_demo.json \
+            --output /tmp/rtarch-report.html \
+            --json /tmp/rtarch.json \
+            --sarif /tmp/rtarch.sarif
+
+      - name: Reviewdog SARIF comments
+        uses: reviewdog/action-sarif@v1
+        with:
+          sarif_path: /tmp/rtarch.sarif
+          tool_name: rtarchitect
+          reporter: github-pr-review
+          fail_level: error
+        env:
+          REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: rtarchitect-report
+          path: /tmp/rtarch-report.html

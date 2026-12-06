@@ -145,6 +145,11 @@ def analyze(
         "--sarif",
         help="Also write a SARIF 2.1.0 report (GitHub code scanning) to this path.",
     ),
+    otel_out: str = typer.Option(
+        "",
+        "--export-otel",
+        help="Also write an OpenTelemetry OTLP/JSON trace to this path (Jaeger/Tempo).",
+    ),
     fail_on: str = typer.Option(
         "never",
         "--fail-on",
@@ -256,6 +261,12 @@ def analyze(
     if sarif_out:
         _write_sarif(sarif_out, findings, log_file)
         console.print(f"[bold green]SARIF report:[/bold green] {sarif_out}")
+
+    if otel_out:
+        from .otel import export_otel
+
+        export_otel(events, findings, otel_out)
+        console.print(f"[bold green]OTLP trace:[/bold green] {otel_out}")
 
     violations = _fail_on_count(findings, fail_on)
     if violations:
