@@ -208,6 +208,28 @@ events.
 
 ---
 
+## External validity — it is not just our own demo
+
+`examples/third_party/qnx_ipc_bench/` instruments a **third-party QNX example we
+did not write** — [ApratimPhadke/QNX-IPC-Benchmark-Message-Passing-Demo](https://github.com/ApratimPhadke/QNX-IPC-Benchmark-Message-Passing-Demo),
+MIT, a `name_attach`/`MsgSend`/`MsgReceive`/`MsgReply` client-server — using
+**only `rtarch_ipc.h`**.
+
+| Claim | Evidence |
+|---|---|
+| Code we did not write | Verbatim upstream copies in `original/` + MIT `LICENSE`; `diff` proves it |
+| Instrumentation cost | **11 lines total** (6 + 5), every one an `rtarch_*` call — see `ATTRIBUTION.md` |
+| Healthy app → no false positives | 8 requests → 24 events → **0 findings** |
+| Load → real finding | 200 requests → 232 events → **`QUEUE-WAIT-001`** on `ipc_client -> ipc_server` (their server handles one request at a time) |
+| Reproduce | `examples/third_party/qnx_ipc_bench/run_tier1.sh` |
+
+The tool reconstructed a 2-service graph from code we did not author, stayed
+silent on a healthy configuration, and fired on the real queue-wait the load
+exposed. That is the negative-and-positive discriminative behaviour the labeled
+benchmark measures (`bench/labeled_suite.py`).
+
+---
+
 ## Live dashboard
 
 A dark-mode dashboard rendered from the committed capture is published from

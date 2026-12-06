@@ -538,6 +538,15 @@ int name_open(const char *name, int flags)
     return coid;
 }
 
+int name_close(int fd)
+{
+    /* The shim's name_open returns the channel id directly; there is no
+     * per-connection state to release.  The call exists because real QNX
+     * declares it and third-party clients use it. */
+    (void)fd;
+    return 0;
+}
+
 int name_detach(name_attach_t *attach, unsigned flags)
 {
     (void)attach;

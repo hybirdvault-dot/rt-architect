@@ -20,6 +20,7 @@ typedef struct _name_attach {
 
 name_attach_t *name_attach(dispatch_t *dpp, const char *path, unsigned flags);
 int name_open(const char *name, int flags);
+int name_close(int fd);
 int name_detach(name_attach_t *attach, unsigned flags);
 
 #endif /* SIM_SYS_IOFUNC_H */
