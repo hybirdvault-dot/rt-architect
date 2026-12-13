@@ -97,6 +97,18 @@ and run instructions are in `ATTRIBUTION.md`. This is the strongest answer to
 "does it only work on your own toy services?": no, it correctly classifies both
 clean and load-stressed behaviour on a real third-party QNX program.
 
+### Live dashboard
+
+The verdict is published as a live, dark-mode dashboard — no clone required:
+
+**https://hybirdvault-dot.github.io/rt-architect/**
+
+Every number on that page (8 flawed findings → 6 fixed, brake p95 10.19 ms,
+diagnostics→brake queue wait 12.64 ms → 0.99 ms, 1655 events) is recomputed from
+the committed capture by the deterministic engine, and every edge metric carries
+a bootstrap 95% CI. The source log's SHA-256 is in `report.json`, so the page is
+verifiably derived from the repo, not hand-edited.
+
 ### Tech stack
 
 QNX 8.0 · C · slog2 · MsgSend/MsgReceive/MsgReply · Python 3.10+ · Pydantic ·
