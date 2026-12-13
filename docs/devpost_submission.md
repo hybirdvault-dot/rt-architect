@@ -84,6 +84,19 @@ second scenario, `medical_pump`, which fires the same five rules on a completely
 different topology (`pump_controller`, `alarm_service`, `logging_client`,
 `config_client`, `calibration_client`).
 
+### External validity
+
+The generality claim is not limited to the author's own scenarios. A
+third-party, MIT-licensed QNX IPC benchmark (`examples/third_party/qnx_ipc_bench`)
+was instrumented with **11 lines** of `rtarch_ipc.h` — and nothing else. On a
+healthy configuration RTArchitect reports **zero findings**; under load it fires
+`QUEUE-WAIT-001`, the same rule as on the demo services, on code the tool's
+author did not write. The original source and its LICENSE are preserved verbatim
+under `examples/third_party/qnx_ipc_bench/original/`, and the full attribution
+and run instructions are in `ATTRIBUTION.md`. This is the strongest answer to
+"does it only work on your own toy services?": no, it correctly classifies both
+clean and load-stressed behaviour on a real third-party QNX program.
+
 ### Tech stack
 
 QNX 8.0 · C · slog2 · MsgSend/MsgReceive/MsgReply · Python 3.10+ · Pydantic ·
