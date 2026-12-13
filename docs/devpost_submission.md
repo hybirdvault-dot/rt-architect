@@ -97,17 +97,14 @@ and run instructions are in `ATTRIBUTION.md`. This is the strongest answer to
 "does it only work on your own toy services?": no, it correctly classifies both
 clean and load-stressed behaviour on a real third-party QNX program.
 
-### Live dashboard
+### Live console + dashboard
 
-The verdict is published as a live, dark-mode dashboard — no clone required:
+The verdict ships as two live surfaces — no clone required:
 
-**https://hybirdvault-dot.github.io/rt-architect/**
+- **Interactive console (terminal UI, all tools, AI agent):** https://rtarchitect-console-ui8p.zai-ai.site — filter findings by severity/rule/node, compare flawed-vs-fixed side by side, drill any edge metric into its bootstrap 95% CI, replay the flawed→fixed fix, export the verdict JSON, explore the interactive service graph, and ask the analysis agent questions. The deterministic engine is ported to TypeScript and recomputes every finding live in the browser from the committed capture (parity verified: 8 flawed / 6 fixed findings, every edge metric to 3 decimals).
+- **Static verdict dashboard (GitHub Pages):** https://hybirdvault-dot.github.io/rt-architect/ — the lightweight read-only view.
 
-Every number on that page (8 flawed findings → 6 fixed, brake p95 10.19 ms,
-diagnostics→brake queue wait 12.64 ms → 0.99 ms, 1655 events) is recomputed from
-the committed capture by the deterministic engine, and every edge metric carries
-a bootstrap 95% CI. The source log's SHA-256 is in `report.json`, so the page is
-verifiably derived from the repo, not hand-edited.
+Every number (8 flawed findings → 6 fixed, brake p95 10.19 ms, diagnostics→brake queue wait 12.64 ms → 0.99 ms, 1655 events) is recomputed from the committed capture by the deterministic engine, and every edge metric carries a bootstrap 95% CI. The source log's SHA-256 is in `report.json`, so both surfaces are verifiably derived from the repo, not hand-edited.
 
 ### Tech stack
 
