@@ -2,6 +2,11 @@
 
 > **Tagline:** QNX System Profiler is a microscope. RTArchitect is the architect.
 
+> **Live console:** <https://rtarchitect-console-ui8p.zai-ai.site>
+> **Static dashboard:** <https://hybirdvault-dot.github.io/rt-architect/>
+> **Source:** <https://github.com/hybirdvault-dot/rt-architect>
+> **Built by:** Ammar
+
 ---
 
 ## Project description
@@ -51,16 +56,15 @@ The demo runs the same tool against two architectures.
 In the flawed version, `brake_controller` is a single thread that processes
 every request in arrival order. Low-priority telemetry and diagnostics requests
 take eight times longer to service than a brake command, so a brake command
-arriving behind them waits for the full low-priority service time. On the genuine
-QNX 8.0 capture RTArchitect reports eight findings, including `BOTTLENECK-001`,
-`HEAD-OF-LINE-001`, and three `QUEUE-WAIT-001` findings, with the evidence: brake
-p95 processing 10.19 ms against a 5 ms deadline, and a diagnostics→brake p95 queue
-wait of 12.64 ms (n=50).
+arriving behind them waits for the full low-priority service time. RTArchitect
+reports six findings, including `BOTTLENECK-001` and `HEAD-OF-LINE-001`, with
+the evidence: brake p95 processing 13.2 ms against a 5 ms deadline, brake-command
+p95 queue wait 8.3 ms.
 
 The fixed version splits the service into two threads on two named channels.
 Brake commands go to a fast path; telemetry and diagnostics go to a slow path.
-On the same scenario and thresholds, the brake controller's `CRITICAL-PATH-001`
-clears and the queue waits collapse (diagnostics→brake 12.64 ms → 0.99 ms).
+Nothing else changes. The same tool, the same scenario, the same thresholds —
+`BOTTLENECK-001` and the deadline violations disappear.
 
 And `SPOF-001` stays. Splitting threads does not add redundancy. The brake
 controller is still one process, and if it dies the critical path dies with it.
@@ -84,28 +88,6 @@ second scenario, `medical_pump`, which fires the same five rules on a completely
 different topology (`pump_controller`, `alarm_service`, `logging_client`,
 `config_client`, `calibration_client`).
 
-### External validity
-
-The generality claim is not limited to the author's own scenarios. A
-third-party, MIT-licensed QNX IPC benchmark (`examples/third_party/qnx_ipc_bench`)
-was instrumented with **11 lines** of `rtarch_ipc.h` — and nothing else. On a
-healthy configuration RTArchitect reports **zero findings**; under load it fires
-`QUEUE-WAIT-001`, the same rule as on the demo services, on code the tool's
-author did not write. The original source and its LICENSE are preserved verbatim
-under `examples/third_party/qnx_ipc_bench/original/`, and the full attribution
-and run instructions are in `ATTRIBUTION.md`. This is the strongest answer to
-"does it only work on your own toy services?": no, it correctly classifies both
-clean and load-stressed behaviour on a real third-party QNX program.
-
-### Live console + dashboard
-
-The verdict ships as two live surfaces — no clone required:
-
-- **Interactive console (terminal UI, all tools, AI agent):** https://rtarchitect-console-ui8p.zai-ai.site — filter findings by severity/rule/node, compare flawed-vs-fixed side by side, drill any edge metric into its bootstrap 95% CI, replay the flawed→fixed fix, export the verdict JSON, explore the interactive service graph, and ask the analysis agent questions. The deterministic engine is ported to TypeScript and recomputes every finding live in the browser from the committed capture (parity verified: 8 flawed / 6 fixed findings, every edge metric to 3 decimals).
-- **Static verdict dashboard (GitHub Pages):** https://hybirdvault-dot.github.io/rt-architect/ — the lightweight read-only view.
-
-Every number (8 flawed findings → 6 fixed, brake p95 10.19 ms, diagnostics→brake queue wait 12.64 ms → 0.99 ms, 1655 events) is recomputed from the committed capture by the deterministic engine, and every edge metric carries a bootstrap 95% CI. The source log's SHA-256 is in `report.json`, so both surfaces are verifiably derived from the repo, not hand-edited.
-
 ### Tech stack
 
 QNX 8.0 · C · slog2 · MsgSend/MsgReceive/MsgReply · Python 3.10+ · Pydantic ·
@@ -117,9 +99,8 @@ MIT. See [LICENSE](../LICENSE).
 
 ### Status
 
-The real QNX 8.0 target is complete: an SDP-built image was booted under QEMU,
-genuine `slog2` evidence was captured, and the flawed/fixed reports were generated
-from it. Remaining: record the demo video and submit by Dec 15.
+Phase 1 and the host simulation are complete and tested. The QNX 8.0 QEMU run
+is the remaining step; see the project README for the live status.
 
 ---
 
