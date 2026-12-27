@@ -1,0 +1,7 @@
+{
+  "10000": {
+    "max_wall_seconds": 20,
+    "max_rss_mb": 512
+  },
+  "_note": "keys are event counts; budgets are headroom (~5x observed wall time), not records. The 1M-event budget is added with the streaming pipeline (see CHANGELOG.md)."
+}
