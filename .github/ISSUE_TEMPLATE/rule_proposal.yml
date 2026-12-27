@@ -1,0 +1,32 @@
+name: Rule proposal
+description: Propose a sixth (or better) detection rule
+labels: [rule-proposal]
+body:
+  - type: textarea
+    id: failure-mode
+    attributes:
+      label: The architectural failure mode
+      description: What real QNX/IPC failure does today's five-rule set miss? Name the mechanism (e.g. priority inversion via unblocking pulse storms).
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence that justifies the rule
+      description: >
+        A rule needs teeth, not vibes: a capture (or synthetic scenario) where
+        the failure exists, one where it does not, and the threshold that
+        separates them. Rules are deterministic functions of metrics + scenario
+        (CONTRIBUTING.md); proposals without a separating threshold will be
+        closed as premature.
+    validations:
+      required: true
+
+  - type: textarea
+    id: cost
+    attributes:
+      label: False-positive risk
+      description: When would this rule fire on a healthy architecture, and why is that acceptable?
+    validations:
+      required: true

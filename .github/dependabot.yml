@@ -1,0 +1,33 @@
+version: 2
+
+# Unattended maintenance. Dependabot PRs carry skip-evidence and
+# skip-changelog so the PR gates accept them; everything else still applies
+# (tests, lint, types, verify harness, bench budget, security scans).
+
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    labels: [dependencies, skip-evidence, skip-changelog]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(ci)"
+    labels: [dependencies, skip-evidence, skip-changelog]
+
+  - package-ecosystem: docker
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    labels: [dependencies, skip-evidence, skip-changelog]

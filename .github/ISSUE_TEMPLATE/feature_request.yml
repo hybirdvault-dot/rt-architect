@@ -1,0 +1,27 @@
+name: Feature request
+description: A capability the tool should have
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem this solves
+      description: What real-world situation today forces a workaround? Evidence beats imagination — a log, a metric, a workflow.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: >-
+        What should the tool do, concretely? Deterministic-first: how would it
+        be reproducible from the log alone?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Including "live with it" — not everything belongs in the core (see docs/adr/0004-stdlib-pure-core.md).

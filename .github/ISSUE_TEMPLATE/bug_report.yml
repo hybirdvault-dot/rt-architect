@@ -1,0 +1,64 @@
+name: Bug report
+description: Something crashed, hung, or reported the wrong thing
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: A clear description of the wrong behaviour. "X should do Y but did Z."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: The exact command(s) and the real output, pasted in a fenced block.
+      value: |
+        ```
+        $ <command>
+
+        <output>
+        ```
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: rtarchitect version
+      description: Run `python -c "import rtarch; print(rtarch.__version__)"` (or `rtarch --version` on v1.1.0+)
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "3.12"
+    validations:
+      required: true
+
+  - type: textarea
+    id: log-excerpt
+    attributes:
+      label: Log excerpt + schema version
+      description: >
+        A few RTARCH lines from the capture (at least one good line and, if it
+        exists, the offending one). Do not paste secrets or licence keys.
+        The schema version is the `v=` field value.
+      value: |
+        ```
+        RTARCH v=1 ...
+        ```
+    validations:
+      required: true
+
+  - type: textarea
+    id: expectation
+    attributes:
+      label: What did you expect instead
+    validations:
+      required: true

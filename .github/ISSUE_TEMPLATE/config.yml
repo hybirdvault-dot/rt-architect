@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Questions & usage
+    url: https://github.com/hybirdvault-dot/rt-architect/discussions
+    about: Ask how to interpret a finding or instrument a capture before filing a bug.
