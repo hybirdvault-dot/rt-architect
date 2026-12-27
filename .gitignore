@@ -10,7 +10,9 @@ dist/
 *.o
 *.elf
 target/linux_sim/rtarch_sim
+target/linux_sim/core
 target/qnx8_demo/bin/
+examples/third_party/qnx_ipc_bench/tier1_ipc
 
 # Virtual environments
 .venv/
@@ -20,12 +22,24 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.hypothesis/
 .coverage
 htmlcov/
 
+# Crash dumps and debug strays
+segv.out
+core
+*.core
+
 # Generated artifacts
 report.html
+comparison.html
 examples/logs/smoke_*.log
+
+# Console (Next.js)
+console/.next/
+console/node_modules/
+*.tsbuildinfo
 
 # Verification harness tooling
 .verify-venv/

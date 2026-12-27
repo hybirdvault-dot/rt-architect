@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rtarchitect"
-version = "0.1.0"
+version = "1.0.0"
 description = "Deterministic-first QNX IPC architectural analysis tool"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,9 +16,25 @@ dependencies = [
     "rich>=13",
     "jinja2>=3",
 ]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Embedded Systems",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/hybirdvault-dot/rt-architect"
+Documentation = "https://github.com/hybirdvault-dot/rt-architect/tree/master/docs"
+Changelog = "https://github.com/hybirdvault-dot/rt-architect/blob/master/CHANGELOG.md"
+Issues = "https://github.com/hybirdvault-dot/rt-architect/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "pytest-cov>=4", "hypothesis>=6"]
 ai = ["openai>=1.0"]
 
 [project.scripts]
@@ -27,12 +43,23 @@ rtarch = "rtarch.cli:app"
 [tool.setuptools.packages.find]
 include = ["rtarch*"]
 
+[tool.setuptools.package-data]
+rtarch = ["templates/*.j2"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = [
+    "slow: long-running scale/fuzz tests — enabled by the nightly bench job via RTARCH_SLOW_TESTS=1",
+]
+
+[tool.coverage.run]
+source = ["rtarch"]
+
+[tool.coverage.report]
+fail_under = 70
+show_missing = true
 
 [tool.ruff]
-# The eight modules rewritten in the P0 fix pass are excluded from the
-# typing-modernisation rules until that follow-up lands; their logic is frozen.
 
 [tool.mypy]

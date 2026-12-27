@@ -5,7 +5,7 @@
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -e '.[dev]'
-.venv/bin/python -m pytest          # 64 tests
+.venv/bin/python -m pytest          # the suite runs in under a minute
 ```
 
 Everything below works without a QNX license or a QNX image.
@@ -82,6 +82,34 @@ test: cover the medical_pump scenario
 ```
 
 Commits are atomic: one logical change each, tests passing before push.
+
+## Pull requests carry evidence
+
+Every PR must contain, in its body:
+
+1. **`## What changed`** — one paragraph, user-visible.
+2. **`## Proof`** — the exact command you ran and the real pasted output in a
+   fenced block. A claim without pasted output is a hope, not evidence.
+3. A `CHANGELOG.md` entry for the change.
+
+CI enforces all three (`scripts/pr_gates.sh`): a PR without them is red until
+fixed. Maintainers can waive with the `skip-evidence` / `skip-changelog`
+labels — Dependabot carries both because its PRs are the evidence.
+
+If your PR adds or removes tests, run `python scripts/sync_readme_stats.py`
+and commit the README change: the README's test-count claim is robot-written,
+and CI rejects a hand-typed number that drifted.
+
+The gates in one place:
+
+| Gate | Where | What it catches |
+| --- | --- | --- |
+| Version sync | `scripts/check_version_sync.py` | pyproject.toml vs `rtarch/__init__.py` disagreeing |
+| Hygiene | `scripts/hygiene_check.py` | caches, junk and binary blobs tracked in git |
+| README stats | `scripts/sync_readme_stats.py --check` | hand-typed claims going stale |
+| PR evidence | `scripts/pr_gates.sh` | proofs and changelog entries going missing |
+| Bench budget | `bench/run_bench.py` | performance regressions |
+| Secrets + deps | `security.yml` | leaked tokens; vulnerable dependencies |
 
 ## Code of conduct
 

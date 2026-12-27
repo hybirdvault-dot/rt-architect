@@ -8,4 +8,4 @@ AI explanation is an optional later phase and is never required for the
 deterministic core to produce evidence-backed findings.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"

@@ -7,6 +7,9 @@
 Deterministic-first QNX IPC architectural analysis with a live verdict console.
 
 [![CI](https://github.com/hybirdvault-dot/rt-architect/actions/workflows/ci.yml/badge.svg)](https://github.com/hybirdvault-dot/rt-architect/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/hybirdvault-dot/rt-architect?label=release)](https://github.com/hybirdvault-dot/rt-architect/releases)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-3776AB)](https://github.com/hybirdvault-dot/rt-architect/actions/workflows/ci.yml)
+[![Docker](https://img.shields.io/badge/image-ghcr.io%2Fhybirdvault--dot%2Frt--architect-2496ED)](https://github.com/hybirdvault-dot/rt-architect/pkgs/container/rt-architect)
 [![Console](https://img.shields.io/badge/live%20console-rtarchitect--console--ui8p.zai--ai.site-0095f6)](https://rtarchitect-console-ui8p.zai-ai.site)
 [![Dashboard](https://img.shields.io/badge/dashboard-github.io/rt--architect-833AB4)](https://hybirdvault-dot.github.io/rt-architect/)
 [![Engine](https://img.shields.io/badge/engine-deterministic-2ecc71)](#deterministic-first)
@@ -29,6 +32,23 @@ evidence (observed values vs. configured thresholds). The optional AI
 explanation layer is guarded by a hard five-second bound and an output
 validator — the analysis never depends on a network call.
 
+## First 60 seconds
+
+```bash
+git clone https://github.com/hybirdvault-dot/rt-architect && cd rt-architect
+python3 -m pip install -e .
+rtarch analyze examples/logs/real_qnx_flawed_slog2.txt -s scenarios/brake_demo.json -o report.html
+```
+
+Open `report.html` in a browser — that is the whole loop: install, analyze a
+genuine QNX 8.0 capture, read an evidence-backed verdict. The release
+workflow smoke-installs the built wheel and runs this same analysis on every
+tag, so the quickstart cannot rot. Container alternative:
+
+```bash
+docker run --rm -v "$PWD:/logs" ghcr.io/hybirdvault-dot/rt-architect analyze /logs/capture.txt -s /usr/local/share/rtarchitect/scenarios/brake_demo.json -o /logs/report.html
+```
+
 ## Why
 
 QNX systems are built from services that talk over synchronous message
@@ -45,12 +65,12 @@ Two deliverables, one deterministic core:
 
 | Path | What | Status |
 | --- | --- | --- |
-| [`rtarch/`](rtarch/) | The Python CLI — `rtarch analyze` / `rtarch compare`. Parser, graph, metrics, 5-rule engine, HTML reports. | Phase 1 complete · 54 tests |
+| [`rtarch/`](rtarch/) | The Python CLI — `rtarch analyze` / `rtarch compare`. Parser, graph, metrics, 5-rule engine, HTML reports. | v1.0 · 64 tests |
 | [`console/`](console/) | A Next.js 16 single-page console — Instagram-inspired UI, live engine recompute, GLM agent panel. | Live at <https://rtarchitect-console-ui8p.zai-ai.site> |
 | [`target/qnx8_demo/`](target/qnx8_demo/) | Five demo services + the flawed single-threaded `brake_controller` + the fixed two-thread variant. | Built and run on real QNX 8.0 |
 | [`docs/demo/report.json`](docs/demo/report.json) | The committed verdict over 1,655 real `slog2` events. | Captured off the QNX 8.0 target |
 | [`examples/logs/`](examples/logs/) | The raw `slog2` captures (flawed + fixed). | Real QNX 8.0 evidence |
-| [`verify/`](verify/) | Independent re-verification harness + scorecard. | 65 checks · GREEN |
+| [`verify/`](verify/) | Independent re-verification harness + scorecard. | Scorecard refreshed every CI run |
 
 ## Live console
 
@@ -220,7 +240,7 @@ setup and capture flow.
 │   ├── qnx8_demo/          # Five demo services for QNX 8.0
 │   └── linux_sim/          # Host-side simulation that compiles the real C sources
 ├── scenarios/              # Scenario JSON (thresholds, deadlines, critical paths)
-├── tests/                  # 54 pytest tests + golden logs
+├── tests/                  # 64 tests + golden logs
 ├── examples/
 │   ├── logs/               # Real QNX slog2 captures
 │   └── reports/            # Generated HTML reports
@@ -239,7 +259,7 @@ setup and capture flow.
 - [x] Deterministic 5-rule engine, ordered and deduplicated
 - [x] Self-contained HTML report with a static SVG service graph
 - [x] Typer + Rich CLI
-- [x] `pytest` suite — 54 tests
+- [x] `pytest` suite — 64 tests
 - [x] Three scenarios: `brake_demo`, `medical_pump`, `industrial_robot`
 - [x] Side-by-side comparison report (`rtarch compare`)
 - [x] QNX 8.0 target instrumentation (`rtarch_ipc.h`)
@@ -250,7 +270,50 @@ setup and capture flow.
 - [x] **Real QNX 8.0 target** — SDP installed, licence activated, image built with `mkqnximage`, QNX 8.0.0 booted under QEMU
 - [x] **Genuine `slog2` evidence** — 1,655 real `RTARCH` events captured off the target; all five rules fire on the flawed log, `BOTTLENECK-001` clears on the fixed log
 - [x] **Interactive console** — Next.js 16 single-page app, Instagram-inspired UI, live engine recompute, GLM agent panel
-- [x] **Independent re-verification** — 65-check scorecard, GREEN
+- [x] **Independent re-verification** — 66-check scorecard, refreshed every CI run (one known YELLOW: ELF blobs exist in pre-release history; none tracked)
+
+**Phase 2 — production posture (v1.0.0): complete.**
+
+- [x] One-merge release pipeline — tag, sdist + wheel attached to a GitHub Release, image on ghcr.io
+- [x] Security scanning — gitleaks over full history + pip-audit on every push
+- [x] CI gates — version sync, repo hygiene, robot-written README stats, PR evidence, changelog entry
+- [x] Enforced performance budget — 10k events inside 20 s / 512 MB on every PR
+- [x] Six architecture decision records (`docs/adr/`) + operations runbook
+
+## Versioning & releases
+
+RTArchitect follows [Semantic Versioning](https://semver.org/): releases
+within the same major version are backward compatible — the CLI commands and
+options, the JSON verdict schema, the exit codes and the findings vocabulary
+will not break inside v1.x. Any breaking change to those surfaces bumps the
+major version, and the locked v1 event schema changes only additively
+([ADR-0003](docs/adr/0003-schema-locked-at-v1.md)).
+
+Cutting a release is one merge: bump the version in `pyproject.toml` and
+`rtarch/__init__.py` (CI fails if they disagree), add the `CHANGELOG.md`
+section, merge to master. The release workflow then tags, builds the sdist
+and wheel, smoke-installs the wheel exactly like a user, attaches both to
+the GitHub Release and publishes the Docker image. The full procedure and
+the PyPI enablement step live in [docs/operations.md](docs/operations.md).
+
+## Supported versions
+
+| Axis | Supported | Evidence |
+| --- | --- | --- |
+| Python | 3.10 – 3.13 | the full suite runs on all four in the CI matrix |
+| QNX | 8.0.0 | committed real-target captures — [docs/qnx_sdp_target.md](docs/qnx_sdp_target.md) |
+| OS | Linux (CI-verified); macOS expected, not CI-tested | pure-Python dependencies |
+
+## Known limits
+
+Honest bounds, filed as issues rather than hidden:
+
+| Limit | Current bound | Direction |
+| --- | --- | --- |
+| Single-threaded core | ~3,500 events/s on the 10k bench (`bench/budget.json`) | bounded-memory streaming pipeline, next release |
+| Report service graph | readable to ~40 services; correct but dense beyond | graceful degrade, tracked as an issue |
+| Event schema | v1 only; off-version lines are skipped as malformed | typed rejection + v2 process in [ADR-0003](docs/adr/0003-schema-locked-at-v1.md) |
+| PyPI | pending trusted-publishing enablement | install from GitHub or ghcr.io meanwhile |
 
 ## License
 
